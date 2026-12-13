@@ -326,13 +326,14 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
         Modifier
     }
 
+    // Orbit Keyboard: the small marks under suggestions are hidden, as in the Orbit design
+    val orbitShowMarks = false
     val iconToUse = when {
-        wordInfo?.mOriginatesFromTransformerLM == true -> painterResource(id = R.drawable.transformer_suggestion)
-        wordInfo?.mOriginatesFromSwipeModel    == true -> painterResource(id = R.drawable.swipemodel_indicator)
+        orbitShowMarks && wordInfo?.mOriginatesFromTransformerLM == true -> painterResource(id = R.drawable.transformer_suggestion)
+        orbitShowMarks && wordInfo?.mOriginatesFromSwipeModel    == true -> painterResource(id = R.drawable.swipemodel_indicator)
         else -> null
     }
-    // Orbit Keyboard: the small marks under suggestions are hidden, as in the Orbit design
-    val textButtonModifier = if(false && iconToUse != null) {
+    val textButtonModifier = if(iconToUse != null) {
         Modifier.drawBehind {
             with(iconToUse) {
                 val iconSize = iconToUse.intrinsicSize
