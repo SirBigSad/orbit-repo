@@ -893,7 +893,17 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         paint.setTextScaleX(ratio);
         canvas.clipRect(0, 0, width, height);
         if(mLanguageSwipeProgress == 0.0f || mSurroundingLanguages == null) {
-            canvas.drawText(language, width / 2, baseline - descent, paint);
+            // Orbit Keyboard: this month's picture sits just before the language name
+            final float orbitIcon = language.isEmpty() ? 0.0f : mLanguageOnSpacebarTextSize * 1.05f;
+            final float orbitGap = orbitIcon * 0.45f;
+            final float orbitTextWidth = TypefaceUtils.getStringWidth(language, paint);
+            final float orbitCenter = width / 2.0f + (orbitIcon + orbitGap) / 2.0f;
+            canvas.drawText(language, orbitCenter, baseline - descent, paint);
+            if (orbitIcon > 0.0f) {
+                org.futo.inputmethod.latin.uix.OrbitMotif.draw(canvas,
+                        orbitCenter - orbitTextWidth / 2.0f - orbitGap - orbitIcon,
+                        height / 2.0f - orbitIcon / 2.0f, orbitIcon, color, mLanguageOnSpacebarAnimAlpha);
+            }
         } else {
             float sign = Math.signum(mLanguageSwipeProgress);
 

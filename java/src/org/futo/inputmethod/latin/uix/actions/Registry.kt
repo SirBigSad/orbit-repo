@@ -264,9 +264,9 @@ fun List<Action>.serializeActionListToString(): String = joinToString(separator 
 fun String.toActionList(): List<Action> = split(",").mapNotNull { AllActionsMap[it.trim()] }
 
 val DefaultActionSettings = mapOf(
-    ActionCategory.ActionKey to listOf(EmojiAction),
+    ActionCategory.ActionKey to listOf<Action>(), // Orbit Keyboard: no extra key beside the comma; emoji is in the toolbar
     ActionCategory.PinnedKey to listOf(VoiceInputAction),
-    ActionCategory.Favorites to listOfNotNull(if(IsDebug) MemoryDebugAction else null, ClipboardHistoryAction, TextEditAction, UndoAction, RedoAction, KeyboardModeAction, OrbitPrivateAction, ThemeAction, SwitchLanguageAction), // Orbit Keyboard: clipboard and editing first
+    ActionCategory.Favorites to listOfNotNull(if(IsDebug) MemoryDebugAction else null, EmojiAction, ClipboardHistoryAction, TextEditAction, UndoAction, RedoAction, KeyboardModeAction, OrbitPrivateAction, ThemeAction, SwitchLanguageAction), // Orbit Keyboard: clipboard and editing first
     ActionCategory.More to listOf(), // Remaining actions get populated automatically by ensureWellFormed
     ActionCategory.Disabled to listOf(MemoryDebugAction, SystemVoiceInputAction, BugViewerAction)
 )

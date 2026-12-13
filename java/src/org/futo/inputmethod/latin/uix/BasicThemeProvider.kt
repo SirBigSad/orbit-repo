@@ -254,6 +254,13 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
     private fun makeVisualStyle(background: Int, foreground: Int, highlight: Int, foregroundPressed: Int, roundedness: Dp): VisualStyleDescriptor {
         val bg = coloredRoundedRectangle(background, dp(roundedness))
         val bgPressed = coloredRoundedRectangle(Color(highlight).compositeOver(Color(background)).toArgb(), dp(roundedness))
+        // Orbit Keyboard: keys with a background get a thin outline, like the launcher's chips
+        if(Color(background).alpha > 0.0f) {
+            val outlineWidth = dp(1.dp).toInt().coerceAtLeast(1)
+            val outlineColor = colorScheme.outlineVariant.toArgb()
+            bg.setStroke(outlineWidth, outlineColor)
+            bgPressed.setStroke(outlineWidth, outlineColor)
+        }
         val fgPressed = Color(foregroundPressed).compositeOver(Color(foreground)).toArgb()
 
         val flickBg = Color(foreground).let {
@@ -295,7 +302,8 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         val advanced = colorScheme.extended.advancedThemeOptions
         displayDpi = context.resources.displayMetrics.densityDpi
 
-        themeTypeface = advanced.font
+        // Orbit Keyboard: Space Grotesk on the keys unless the theme brings its own font
+        themeTypeface = advanced.font ?: OrbitFont.keys(context)
 
         expertMode = context.getSettingBlocking(HiddenKeysSetting)
         keyBorders = advanced.keyBorders ?: context.getSettingBlocking(KeyBordersSetting)
@@ -470,12 +478,22 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
                 // was previously coloredRoundedRectangle(colorScheme.keyboardPress.toArgb(), dp(keyCornerRadius)),
                 // but it doesn't seem necessary anymore, because MoreKeysKeyboardView draws the same background
                 // Orbit Keyboard: each choice is its own pill, with no box behind the menu
-                backgroundDrawable = coloredRoundedRectangle(colorScheme.keyboardContainerVariant.toArgb(), dp(48.dp)).apply {
-                    setStroke(dp(1.dp).toInt().coerceAtLeast(1), colorScheme.outlineVariant.toArgb())
-                },
+                backgroundDrawable = OrbitCircleDrawable(
+                    fillColor = colorScheme.keyboardContainerVariant.toArgb(),
+                    ringColor = colorScheme.outlineVariant.toArgb(),
+                    glowColor = null,
+                    insetPx = dp(3.dp),
+                    ringWidthPx = dp(1.dp)
+                ),
                 foregroundColor = colorScheme.onKeyboardContainer.toArgb(),
 
-                backgroundDrawablePressed = coloredRoundedRectangle(primary, dp(48.dp)),
+                backgroundDrawablePressed = OrbitCircleDrawable(
+                    fillColor = primary,
+                    ringColor = null,
+                    glowColor = colorScheme.primary.copy(alpha = 0.22f).toArgb(),
+                    insetPx = dp(3.dp),
+                    ringWidthPx = 0.0f
+                ),
                 foregroundColorPressed = onPrimary
             ),
 

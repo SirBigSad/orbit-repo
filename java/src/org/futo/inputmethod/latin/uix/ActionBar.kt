@@ -304,7 +304,7 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
     val isAutocorrect = forcePrimary || (isPrimary && words.mWillAutoCorrect)
 
     // Orbit Keyboard: the word that is about to replace yours sits in an accent pill
-    val orbitPill = isPrimary && words.mWillAutoCorrect && word != null && !isVerbatim
+    val orbitPill = isAutocorrect && word != null && !isVerbatim
     val orbitPillColor = LocalKeyboardScheme.current.primary
     val color = when {
         orbitPill -> LocalKeyboardScheme.current.onPrimary
@@ -331,7 +331,8 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
         wordInfo?.mOriginatesFromSwipeModel    == true -> painterResource(id = R.drawable.swipemodel_indicator)
         else -> null
     }
-    val textButtonModifier = if(iconToUse != null) {
+    // Orbit Keyboard: the small marks under suggestions are hidden, as in the Orbit design
+    val textButtonModifier = if(false && iconToUse != null) {
         Modifier.drawBehind {
             with(iconToUse) {
                 val iconSize = iconToUse.intrinsicSize
@@ -398,7 +399,8 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
         modifier = Modifier
             .fillMaxHeight(0.66f)
             .align(CenterVertically)
-            .background(color = LocalKeyboardScheme.current.outline)
+            // Orbit Keyboard: no divider lines between suggestions
+            .background(color = LocalKeyboardScheme.current.outline.copy(alpha = 0.0f))
             .width(1.dp)
     )
 }

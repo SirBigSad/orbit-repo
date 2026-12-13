@@ -31,6 +31,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Bundle the Space Grotesk font
+        run: |
+          F=java/assets/fonts
+          curl -fsSL --retry 3 -o "$F/SpaceGrotesk.ttf" "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf" \
+            || echo "::warning::Could not download Space Grotesk; the keys will use the phone's own font"
+          curl -fsSL --retry 3 -o "$F/OFL-SpaceGrotesk.txt" "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/OFL.txt" || true
+          ls -la "$F"
       - name: Set up the signing key
         run: |
           printf 'storePassword=orbitkeyboard\nkeyPassword=orbitkeyboard\nkeyAlias=orbit\nstoreFile=orbit/release.p12\n' > keystore.properties

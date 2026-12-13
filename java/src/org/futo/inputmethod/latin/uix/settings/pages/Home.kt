@@ -73,7 +73,7 @@ val HomeScreenLite = UserSettingsMenu(
             title = R.string.settings_check_for_updates_manually,
             style = NavigationItemStyle.Misc,
             navigate = { nav -> nav.context.openManualUpdateCheck() }
-        ),
+        ).copy(visibilityCheck = { BuildConfig.UPDATE_CHECKING }), // Orbit Keyboard: hidden, the updater is off
 
         userSettingNavigationItem(
             title = R.string.language_settings_title,

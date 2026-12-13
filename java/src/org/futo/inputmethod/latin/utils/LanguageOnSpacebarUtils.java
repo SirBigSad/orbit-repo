@@ -45,7 +45,8 @@ public final class LanguageOnSpacebarUtils {
             @Nonnull final Locale locale, @Nonnull final String keyboardLayout) {
         // Only this subtype is enabled and equals to the system locale.
         if (sEnabledSubtypes.size() < 2 && sIsSystemLanguageSameAsInputLanguage) {
-            return FORMAT_TYPE_NONE;
+            // Orbit Keyboard: the space bar always names the language, as in the Orbit design
+            return FORMAT_TYPE_FULL_LOCALE;
         }
 
         final String keyboardLanguage = locale.getLanguage();
