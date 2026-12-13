@@ -23,6 +23,13 @@ To go back, pick your old keyboard under Android Settings › General management
   follows the calendar month. Pick a fixed month under Settings › Theme.
 - **Math in the suggestion bar.** Type `12*8` and a chip shows `= 96`; tap it to type the answer.
   Minus and divide need spaces (`10 - 4`) or an `=` at the end, so phone numbers and dates are left alone.
+- **Stops repeating a bad correction.** Backspace right after a correction brings your word back. Do that
+  twice for the same word and it is never corrected again. Clear the list under Settings › Keyboard & Typing.
+- **Private mode.** A toolbar button (the eye with a line through it). While it is on, nothing you type is
+  learned and nothing you copy is saved to clipboard history. A "Private" chip stays in the suggestion bar.
+- **Fan-out hold menu.** Holding a key fans its choices out in an arc of pills, like holding an app in the launcher.
+- **Orbit toolbar.** The orbit mark opens the tools, round buttons have a thin ring, and the word that is about
+  to replace yours sits in an accent pill.
 - **Defaults.** Number row on, symbol hints on keys, swiping from backspace deletes whole words,
   clipboard history on, and clipboard and editing tools first in the toolbar.
 - Its own name, icon and app id. FUTO's update checker is off, since FUTO's builds can't install over this one.
@@ -36,10 +43,12 @@ words, sliding the space bar to move the cursor, text shortcuts (personal dictio
 the suggestion bar, emoji suggestions, offline voice typing, resizing, one-handed, split and floating modes,
 clipboard pins, edit tools, sound and vibration strength, and exporting settings to a backup file.
 
-## Not built yet
+## Not built
 
-Thumb arc mode, the fan-out menu when holding a key, flicking down on a key for its symbol, a private-mode
-switch, and stopping a correction for good after undoing it twice.
+- **Thumb arc mode.** The typing engine expects straight rows of keys, and curving them would make swipe typing
+  and typo correction worse. One-handed mode (Keyboard modes in the toolbar) does the same job.
+- **Flick down for a symbol.** Sliding off a key is how a swipe-typed word starts, so the two can't be told apart.
+  Hold the key instead.
 
 ## Building
 

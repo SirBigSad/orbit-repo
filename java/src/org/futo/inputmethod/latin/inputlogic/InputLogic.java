@@ -2015,6 +2015,7 @@ public final class InputLogic {
         if (!settingsValues.mAutoCorrectionEnabledPerTextFieldSettings) return;
         if (!settingsValues.isPersonalizationEnabled()) return;
         if (settingsValues.mInputAttributes.mNoLearning) return;
+        if (org.futo.inputmethod.latin.uix.OrbitPrivate.isOn()) return; // Orbit Keyboard: private mode
 
         if (mConnection.hasSlowInputConnection()) {
             // Since we don't unlearn when the user backspaces on a slow InputConnection,
@@ -2206,6 +2207,12 @@ public final class InputLogic {
         final String committedWordString = committedWord.toString();
         final int cancelLength = committedWord.length();
         final String separatorString = mLastComposedWord.mSeparatorString;
+        // Orbit Keyboard: count this undo, so the same correction stops after the second time.
+        if (!TextUtils.isEmpty(originallyTypedWordString)
+                && !originallyTypedWordString.equalsIgnoreCase(committedWordString)
+                && !settingsValues.mInputAttributes.mNoLearning) {
+            org.futo.inputmethod.latin.OrbitCorrections.onReverted(mImeHelper.getContext(), originallyTypedWordString);
+        }
         // If our separator is a space, we won't actually commit it,
         // but set the space state to PHANTOM so that a space will be inserted
         // on the next keypress
@@ -2726,7 +2733,10 @@ public final class InputLogic {
 
         final SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
         final String typedWord = mWordComposer.getTypedWord();
-        final String stringToCommit = (autoCorrectionOrNull != null)
+        // Orbit Keyboard: a word whose correction was undone twice is left exactly as typed.
+        final boolean orbitKeepTyped = autoCorrectionOrNull != null && !mWordComposer.isBatchMode()
+                && org.futo.inputmethod.latin.OrbitCorrections.isKept(mImeHelper.getContext(), typedWord);
+        final String stringToCommit = (autoCorrectionOrNull != null && !orbitKeepTyped)
                 ? autoCorrectionOrNull.mWord : typedWord;
         if (stringToCommit != null) {
             if (TextUtils.isEmpty(typedWord)) {

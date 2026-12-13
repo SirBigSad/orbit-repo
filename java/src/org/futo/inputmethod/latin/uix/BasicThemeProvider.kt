@@ -469,10 +469,13 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
             KeyVisualStyle.MoreKey to VisualStyleDescriptor(
                 // was previously coloredRoundedRectangle(colorScheme.keyboardPress.toArgb(), dp(keyCornerRadius)),
                 // but it doesn't seem necessary anymore, because MoreKeysKeyboardView draws the same background
-                backgroundDrawable = null,
+                // Orbit Keyboard: each choice is its own pill, with no box behind the menu
+                backgroundDrawable = coloredRoundedRectangle(colorScheme.keyboardContainerVariant.toArgb(), dp(48.dp)).apply {
+                    setStroke(dp(1.dp).toInt().coerceAtLeast(1), colorScheme.outlineVariant.toArgb())
+                },
                 foregroundColor = colorScheme.onKeyboardContainer.toArgb(),
 
-                backgroundDrawablePressed = coloredRoundedRectangle(primary, dp(keyCornerRadius)),
+                backgroundDrawablePressed = coloredRoundedRectangle(primary, dp(48.dp)),
                 foregroundColorPressed = onPrimary
             ),
 
@@ -550,7 +553,7 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         colors[R.styleable.Keyboard_Key_keyPreviewTextColor] = colorScheme.onKeyboardContainer.toArgb()
 
         moreKeysTextColor = colorScheme.onKeyboardContainer.toArgb()
-        moreKeysKeyboardBackground = kdcMatcher.matchMoreKeysKeyboardBackground("") ?: coloredRoundedRectangle(colorScheme.keyboardPress.toArgb(), dp(keyCornerRadius))
+        moreKeysKeyboardBackground = kdcMatcher.matchMoreKeysKeyboardBackground("") ?: coloredRectangle(0x00000000) // Orbit Keyboard: no box behind the hold menu
 
         assert(icons.keys == KeyboardIconsSet.validIcons) {
             "Icons differ. Missing: ${KeyboardIconsSet.validIcons - icons.keys}, extraneous: ${icons.keys - KeyboardIconsSet.validIcons}"

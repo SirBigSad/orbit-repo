@@ -582,6 +582,7 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
     private val primaryClipChangedListener = object : ClipboardManager.OnPrimaryClipChangedListener {
             override fun onPrimaryClipChanged() {
                 if (!context.getSettingBlocking(ClipboardHistoryEnabled)) return
+                if (org.futo.inputmethod.latin.uix.OrbitPrivate.isOn()) return // Orbit Keyboard: private mode
 
                 val clip = try {
                     clipboardManager.primaryClip

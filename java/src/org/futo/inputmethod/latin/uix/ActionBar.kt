@@ -69,7 +69,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -300,9 +303,27 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
 
     val isAutocorrect = forcePrimary || (isPrimary && words.mWillAutoCorrect)
 
-    val color = when(isAutocorrect) {
-        true -> LocalKeyboardScheme.current.onSurface
+    // Orbit Keyboard: the word that is about to replace yours sits in an accent pill
+    val orbitPill = isPrimary && words.mWillAutoCorrect && word != null && !isVerbatim
+    val orbitPillColor = LocalKeyboardScheme.current.primary
+    val color = when {
+        orbitPill -> LocalKeyboardScheme.current.onPrimary
+        isAutocorrect -> LocalKeyboardScheme.current.onSurface
         else -> LocalKeyboardScheme.current.onSurfaceVariant
+    }
+    val orbitPillModifier = if(orbitPill) {
+        Modifier.drawBehind {
+            val padX = 3.dp.toPx()
+            val padY = 6.dp.toPx()
+            drawRoundRect(
+                color = orbitPillColor,
+                topLeft = Offset(padX, padY),
+                size = Size(size.width - padX * 2, size.height - padY * 2),
+                cornerRadius = CornerRadius(size.height, size.height)
+            )
+        }
+    } else {
+        Modifier
     }
 
     val iconToUse = when {
@@ -345,7 +366,8 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
     }.copy(color = color).withCustomFont(potentiallyCompatEmojiFont)
 
     Box(
-        modifier = textButtonModifier
+        modifier = orbitPillModifier
+            .then(textButtonModifier)
             .weight(1.0f)
             .fillMaxHeight()
             .combinedClickable(
@@ -569,6 +591,7 @@ fun LazyItemScope.ActionItem(idx: Int, action: Action, onSelect: (Action) -> Uni
 fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
     val bgCol = LocalKeyboardScheme.current.keyboardContainer
     val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
+    val ringCol = LocalKeyboardScheme.current.outlineVariant
 
     val circleRadius = with(LocalDensity.current) {
         16.dp.toPx()
@@ -582,6 +605,12 @@ fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (A
                 color = bgCol,
                 radius = circleRadius,
                 style = Fill
+            )
+            // Orbit Keyboard: a thin ring, like the launcher's round buttons
+            drawCircle(
+                color = ringCol,
+                radius = circleRadius,
+                style = Stroke(1.dp.toPx())
             )
         }
         .clip(CircleShape)
@@ -701,8 +730,10 @@ fun ActionItems(onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
 
 @Composable
 fun ExpandActionsButton(isActionsOpen: Boolean, onClick: () -> Unit) {
-    val bgCol = LocalKeyboardScheme.current.keyboardContainer
-    val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
+    // Orbit Keyboard: the orbit mark in the accent color; filled with the accent while the tools are open
+    val bgCol = if(isActionsOpen) LocalKeyboardScheme.current.primary else LocalKeyboardScheme.current.keyboardContainer
+    val fgCol = if(isActionsOpen) LocalKeyboardScheme.current.onPrimary else LocalKeyboardScheme.current.primary
+    val ringCol = if(isActionsOpen) LocalKeyboardScheme.current.primary else LocalKeyboardScheme.current.outlineVariant
 
     val circleRadius = with(LocalDensity.current) {
         16.dp.toPx()
@@ -726,12 +757,17 @@ fun ExpandActionsButton(isActionsOpen: Boolean, onClick: () -> Unit) {
                     radius = circleRadius,
                     style = Fill
                 )
+                drawCircle(
+                    color = ringCol,
+                    radius = circleRadius,
+                    style = Stroke(1.dp.toPx())
+                )
             },
 
         colors = IconButtonDefaults.iconButtonColors(contentColor = fgCol)
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.chevron_right),
+            painter = painterResource(id = R.drawable.orbit_glyph),
             contentDescription = stringResource(
                 if (!isActionsOpen) R.string.keyboard_actionbar_expand_actions_talkback
                 else R.string.keyboard_actionbar_collapse_actions_talkback
@@ -893,6 +929,10 @@ fun ActionBar(
                         // Orbit Keyboard: a math answer, when the text before the cursor ends in a sum
                         if(mathLabel != null) {
                             OrbitMathChip(mathLabel, onMathClick)
+                        }
+                        // Orbit Keyboard: a reminder while private mode is on; tapping it turns private mode off
+                        if(OrbitPrivate.state.value) {
+                            OrbitPrivateChip { OrbitPrivate.toggle(context) }
                         }
 
                         if(loading) {

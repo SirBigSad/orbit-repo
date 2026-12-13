@@ -895,6 +895,20 @@ val TypingSettingsMenu = UserSettingsMenu(
             key = Settings.PREF_BACKSPACE_UNDO_AUTOCORRECT,
             default = {true}
         ),
+        // Orbit Keyboard: clear the list of words that are never corrected
+        UserSetting(name = R.string.orbit_reset_kept_title) {
+            val orbitContext = LocalContext.current
+            val orbitKept = remember { mutableStateOf(org.futo.inputmethod.latin.OrbitCorrections.keptCount(orbitContext)) }
+            org.futo.inputmethod.latin.uix.settings.NavigationItem(
+                title = stringResource(R.string.orbit_reset_kept_title),
+                subtitle = stringResource(R.string.orbit_reset_kept_subtitle, orbitKept.value),
+                style = NavigationItemStyle.Misc,
+                navigate = {
+                    org.futo.inputmethod.latin.OrbitCorrections.clear(orbitContext)
+                    orbitKept.value = 0
+                }
+            )
+        },
         userSettingToggleSharedPrefs(
             title = R.string.popup_on_keypress,
             key = Settings.PREF_POPUP_ON,

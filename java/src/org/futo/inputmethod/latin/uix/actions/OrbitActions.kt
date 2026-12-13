@@ -1,0 +1,23 @@
+package org.futo.inputmethod.latin.uix.actions
+
+// Orbit Keyboard: toolbar buttons added by the Orbit Keyboard fork.
+
+import android.widget.Toast
+import org.futo.inputmethod.latin.R
+import org.futo.inputmethod.latin.uix.Action
+import org.futo.inputmethod.latin.uix.OrbitPrivate
+
+val OrbitPrivateAction = Action(
+    icon = R.drawable.orbit_private,
+    name = R.string.orbit_action_private,
+    simplePressImpl = { manager, _ ->
+        val context = manager.getContext()
+        val on = OrbitPrivate.toggle(context)
+        Toast.makeText(
+            context,
+            if(on) R.string.orbit_private_on else R.string.orbit_private_off,
+            Toast.LENGTH_SHORT
+        ).show()
+    },
+    windowImpl = null,
+)

@@ -184,7 +184,8 @@ public final class InputAttributes {
             noLearning = (mEditorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0;
         }
 
-        mNoLearning = noLearning || mIsPasswordField || mIsCodeField;
+        mNoLearning = noLearning || mIsPasswordField || mIsCodeField
+                || org.futo.inputmethod.latin.uix.OrbitPrivate.isOn(); // Orbit Keyboard: private mode
 
         final Map<String, String> privateImeOptions = parsePrivateImeOptions(editorInfo);
         if(privateImeOptions.containsKey("org.futo.inputmethod.latin.ForceLocale")) {

@@ -15,4 +15,10 @@
     <string name="theme_orbit_nov" translatable="false">Orbit November · Ember</string>
     <string name="theme_orbit_dec" translatable="false">Orbit December · Evergreen</string>
     <string name="orbit_modified_notice" translatable="false">Orbit Keyboard is a modified version of FUTO Keyboard, made for personal use. It is not made or endorsed by FUTO. Licensed under the FUTO Source First License 1.1.</string>
+    <string name="orbit_action_private" translatable="false">Private mode</string>
+    <string name="orbit_private_chip" translatable="false">Private</string>
+    <string name="orbit_private_on" translatable="false">Private mode on. Nothing you type or copy is saved.</string>
+    <string name="orbit_private_off" translatable="false">Private mode off</string>
+    <string name="orbit_reset_kept_title" translatable="false">Forget words I told it not to correct</string>
+    <string name="orbit_reset_kept_subtitle" translatable="false">Undo the same correction twice and that word is left alone from then on. Words kept so far: %1$d. Tap to clear the list.</string>
 </resources>

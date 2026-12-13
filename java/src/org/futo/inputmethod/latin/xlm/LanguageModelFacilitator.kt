@@ -525,6 +525,7 @@ public class LanguageModelFacilitator(
         if(shouldPassThroughToLegacy()) return
         if(!trainingEnabled) return
         if(settings.current?.mInputAttributes?.mNoLearning != false) return
+        if(org.futo.inputmethod.latin.uix.OrbitPrivate.isOn()) return // Orbit Keyboard: private mode
 
         if(dictionaryFacilitator.mostConfidentLocale != languageModel?.locale) return
 

@@ -276,6 +276,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
     public void onEmailTyped(String email) {
         SettingsValues settings = Settings.getInstance().getCurrent();
         if(!settings.isPersonalizationEnabled() || settings.mInputAttributes.mNoLearning) return;
+        if(org.futo.inputmethod.latin.uix.OrbitPrivate.isOn()) return; // Orbit Keyboard: private mode
 
         if(email == null) return;
 

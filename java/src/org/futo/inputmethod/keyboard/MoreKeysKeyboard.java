@@ -56,6 +56,8 @@ public final class MoreKeysKeyboard extends Keyboard {
         public int mRightKeys; // includes default key.
         public int mDividerWidth;
         public int mColumnWidth;
+        // Orbit Keyboard: how far the ends of a one-row menu drop below its middle, so it fans out in an arc
+        public int mOrbitArcDepth;
 
         public MoreKeysKeyboardParams() {
             super();
@@ -137,8 +139,19 @@ public final class MoreKeysKeyboard extends Keyboard {
             mColumnWidth = mDefaultKeyWidth + mDividerWidth;
             mBaseWidth = mOccupiedWidth = mNumColumns * mColumnWidth - mDividerWidth;
             // Need to subtract the bottom row's gutter only.
+            mOrbitArcDepth = (mNumRows == 1 && mNumColumns >= 3) ? Math.round(rowHeight * 0.4f) : 0;
             mBaseHeight = mOccupiedHeight = mNumRows * mDefaultRowHeight - mVerticalGap
-                    + mTopPadding + mBottomPadding;
+                    + mTopPadding + mBottomPadding + mOrbitArcDepth;
+        }
+
+        // Orbit Keyboard: extra distance from the top for the n-th choice. The middle of the row sits
+        // highest and the ends lowest, like the petals around a held app in the launcher.
+        public int getOrbitArcOffset(final int n) {
+            if (mOrbitArcDepth == 0 || mNumColumns < 2) return 0;
+            final float center = (mRightKeys - 1 - mLeftKeys) / 2.0f;
+            final float maxDist = (mNumColumns - 1) / 2.0f;
+            final float t = Math.min(1.0f, Math.abs(getColumnPos(n) - center) / maxDist);
+            return Math.round(mOrbitArcDepth * t * t);
         }
 
         private int getFixedOrderTopRowAdjustment() {
@@ -352,7 +365,7 @@ public final class MoreKeysKeyboard extends Keyboard {
                 final MoreKeySpec moreKeySpec = moreKeys.get(n);
                 final int row = n / params.mNumColumns;
                 final int x = params.getX(n, row);
-                final int y = params.getY(row);
+                final int y = params.getY(row) + params.getOrbitArcOffset(n);
                 final Key key = moreKeySpec.buildKey(x, y, moreKeyFlags, params);
                 params.markAsEdgeKey(key, row);
                 params.onAddKey(key);

@@ -1627,6 +1627,7 @@ class UixManager(private val latinIME: LatinIME) {
     }
     fun dismissQuickClips() { quickClipState.value = null }
     fun inputStarted(editorInfo: EditorInfo?) {
+        OrbitPrivate.load(latinIME)
         try {
             checkIfDictInstalled()
         } catch(e: Exception) {
