@@ -1,0 +1,23 @@
+<!-- Orbit Keyboard: the app icon, replacing the original so this fork is not mistaken for FUTO Keyboard. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group android:scaleX="2.3"
+      android:scaleY="2.3"
+      android:translateX="26.4"
+      android:translateY="26.4">
+    <path
+        android:pathData="M20,12a8,8 0,1 1,-8 -8"
+        android:strokeColor="#FF7A1A"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M12,12m-2.6,0a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0"
+        android:fillColor="#FF7A1A"/>
+    <path
+        android:pathData="M17.7,6.3m-1.8,0a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0"
+        android:fillColor="#FF7A1A"/>
+  </group>
+</vector>

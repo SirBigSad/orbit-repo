@@ -1,0 +1,55 @@
+# Builds Orbit Keyboard into an Android app (APK).
+# Every push builds the APK and posts it under "Releases".
+name: Build app
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: orbit-${{ github.run_number }}
+      BRANCH_NAME: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL" || true
+          df -h /
+      - name: Get FUTO's linked parts (layouts, libraries, swipe and voice models)
+        run: |
+          set -e
+          git lfs install
+          git submodule update --init --recursive
+          git submodule status
+          du -sh libs java/assets/futo-swipe voiceinput-shared/src/main/ml java/res-large || true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up the signing key
+        run: |
+          printf 'storePassword=orbitkeyboard\nkeyPassword=orbitkeyboard\nkeyAlias=orbit\nstoreFile=orbit/release.p12\n' > keystore.properties
+      - name: Build the APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleStableRelease --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx5g -Dfile.encoding=UTF-8"
+      - name: Name the APK
+        run: |
+          ls -la build/outputs/apk/stable/release/
+          cp build/outputs/apk/stable/release/*.apk OrbitKeyboard.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrbitKeyboard-apk
+          path: OrbitKeyboard.apk
+      - name: Post it under Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Orbit Keyboard build ${{ github.run_number }}
+          body: "Phone: tap OrbitKeyboard.apk to download it, then open it to install. Updates install over the old version."
+          files: OrbitKeyboard.apk

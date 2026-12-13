@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added by the Orbit Keyboard fork. -->
+<resources>
+    <string name="theme_orbit_monthly" translatable="false">Orbit (follows the month)</string>
+    <string name="theme_orbit_jan" translatable="false">Orbit January · Frost</string>
+    <string name="theme_orbit_feb" translatable="false">Orbit February · Valentine</string>
+    <string name="theme_orbit_mar" translatable="false">Orbit March · Clover</string>
+    <string name="theme_orbit_apr" translatable="false">Orbit April · Showers</string>
+    <string name="theme_orbit_may" translatable="false">Orbit May · Blossom</string>
+    <string name="theme_orbit_jun" translatable="false">Orbit June · Sunshine</string>
+    <string name="theme_orbit_jul" translatable="false">Orbit July · Fireworks</string>
+    <string name="theme_orbit_aug" translatable="false">Orbit August · Lake</string>
+    <string name="theme_orbit_sep" translatable="false">Orbit September · Harvest</string>
+    <string name="theme_orbit_oct" translatable="false">Orbit October · Pumpkin</string>
+    <string name="theme_orbit_nov" translatable="false">Orbit November · Ember</string>
+    <string name="theme_orbit_dec" translatable="false">Orbit December · Evergreen</string>
+    <string name="orbit_modified_notice" translatable="false">Orbit Keyboard is a modified version of FUTO Keyboard, made for personal use. It is not made or endorsed by FUTO. Licensed under the FUTO Source First License 1.1.</string>
+</resources>
