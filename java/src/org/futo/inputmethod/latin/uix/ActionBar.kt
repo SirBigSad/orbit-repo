@@ -328,6 +328,25 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
 
     // Orbit Keyboard: the small marks under suggestions are hidden, as in the Orbit design
     val orbitShowMarks = false
+    // Orbit Keyboard: a small icon for words that come from your contacts or your shortcuts
+    val orbitSourcePainter = when {
+        wordInfo?.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) == true -> painterResource(id = R.drawable.orbit_bolt)
+        wordInfo?.mSourceDict?.mDictType == org.futo.inputmethod.latin.Dictionary.TYPE_CONTACTS -> painterResource(id = R.drawable.orbit_person)
+        else -> null
+    }
+    val orbitSourceModifier = if(orbitSourcePainter != null) {
+        Modifier.drawBehind {
+            val iconSize = 14.dp.toPx()
+            with(orbitSourcePainter) {
+                translate(left = 9.dp.toPx(), top = (size.height - iconSize) / 2.0f) {
+                    draw(Size(iconSize, iconSize), colorFilter = ColorFilter.tint(color = color))
+                }
+            }
+        }
+    } else {
+        Modifier
+    }
+
     val iconToUse = when {
         orbitShowMarks && wordInfo?.mOriginatesFromTransformerLM == true -> painterResource(id = R.drawable.transformer_suggestion)
         orbitShowMarks && wordInfo?.mOriginatesFromSwipeModel    == true -> painterResource(id = R.drawable.swipemodel_indicator)
@@ -369,6 +388,7 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
 
     Box(
         modifier = orbitPillModifier
+            .then(orbitSourceModifier)
             .then(textButtonModifier)
             .weight(1.0f)
             .fillMaxHeight()
@@ -938,7 +958,11 @@ fun ActionBar(
                             OrbitPrivateChip { OrbitPrivate.toggle(context) }
                         }
 
-                        if(loading) {
+                        val orbitBannerNow = orbitBanner(inlineSuggestions.isNotEmpty())
+                        if(orbitBannerNow != null) {
+                            // Orbit Keyboard: a banner for slide gestures and password boxes
+                            OrbitBanner(orbitBannerNow)
+                        } else if(loading) {
                             Spacer(Modifier.weight(1.0f))
                             CircularProgressIndicator(
                                 modifier = Modifier.size(32.dp).align(CenterVertically),

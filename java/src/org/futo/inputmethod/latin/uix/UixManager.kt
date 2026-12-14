@@ -1628,6 +1628,9 @@ class UixManager(private val latinIME: LatinIME) {
     fun dismissQuickClips() { quickClipState.value = null }
     fun inputStarted(editorInfo: EditorInfo?) {
         OrbitPrivate.load(latinIME)
+        OrbitHints.clear()
+        OrbitHints.secure.value = editorInfo != null
+                && org.futo.inputmethod.latin.utils.InputTypeUtils.isPasswordInputType(editorInfo.inputType)
         try {
             checkIfDictInstalled()
         } catch(e: Exception) {
@@ -1653,6 +1656,8 @@ class UixManager(private val latinIME: LatinIME) {
 
     fun onInputFinishing() {
         orbitMath.value = null
+        OrbitHints.clear()
+        OrbitHints.secure.value = false
         closeActionWindow()
         languageSwitcherDialog?.dismiss()
         isShowingActionEditor.value = false

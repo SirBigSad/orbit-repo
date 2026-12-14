@@ -36,6 +36,11 @@ To go back, pick your old keyboard under Android Settings › General management
   curved pill on the inner ring.
   The number row is hidden in this mode (digits are on the ?123 page). Swipe typing works: each point of the
   swipe is mapped back to the straight keyboard before the engine reads it.
+- **Banners.** The suggestion bar says "Slide to move the cursor", "Let go to delete the marked words" or
+  "Slide to one, then let go" during those gestures, and "Autocorrect and learning are off here" in password boxes.
+- **Swipe lights.** Keys light up in the accent color as a swipe passes over them, and when tapped.
+- **Small touches.** The keyboard dims behind the hold menu, Enter has a glow ring, and suggestions from your
+  contacts or shortcuts carry a small icon.
 - **Defaults.** Number row on, symbol hints on keys, swiping from backspace deletes whole words,
   clipboard history on, and clipboard and editing tools first in the toolbar.
 - Its own name, icon and app id. FUTO's update checker is off, since FUTO's builds can't install over this one.

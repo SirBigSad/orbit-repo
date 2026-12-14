@@ -600,6 +600,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return;
         }
         sInGesture = false;
+        orbitClearLights();
         if (DEBUG_LISTENER) {
             Log.d(TAG, String.format("[%d] onCancelBatchInput", mPointerId));
         }
@@ -782,6 +783,29 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         sDrawingProxy.showSlidingKeyInputPreview(null /* tracker */);
     }
 
+    // Orbit Keyboard: letter keys light up as a swipe passes over them, and go dark when it ends
+    private static final java.util.ArrayList<Key> sOrbitLitKeys = new java.util.ArrayList<>();
+
+    private static void orbitLight(@Nullable final Key key) {
+        if (key == null || !Character.isLetter(key.getCode())) {
+            return;
+        }
+        for (int i = 0; i < sOrbitLitKeys.size(); i++) {
+            if (sOrbitLitKeys.get(i) == key) {
+                return;
+            }
+        }
+        sOrbitLitKeys.add(key);
+        sDrawingProxy.onKeyPressed(key, false /* withPreview */);
+    }
+
+    private static void orbitClearLights() {
+        for (int i = 0; i < sOrbitLitKeys.size(); i++) {
+            sDrawingProxy.onKeyReleased(sOrbitLitKeys.get(i), false /* withAnimation */);
+        }
+        sOrbitLitKeys.clear();
+    }
+
     private void onGestureMoveEvent(final int x, final int y, final long eventTime,
             final boolean isMajorEvent, final Key key) {
         if (!mIsDetectingGesture) {
@@ -809,6 +833,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             if (key != null) {
                 mBatchInputArbiter.updateBatchInput(eventTime, this);
             }
+            orbitLight(key);
             showGestureTrail();
         }
     }
@@ -997,6 +1022,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                         mCursorMoved = true;
                         mStartX += steps * pointerStep;
                         sListener.onMovePointer(steps);
+                        org.futo.inputmethod.latin.uix.OrbitHints.show(org.futo.inputmethod.latin.uix.OrbitHints.CURSOR); // Orbit Keyboard: banner
                     }
                 }
 
@@ -1022,6 +1048,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 if(settingsValues.mIsRTL) steps = -steps;
 
                 sListener.onMoveDeletePointer(steps);
+                org.futo.inputmethod.latin.uix.OrbitHints.show(org.futo.inputmethod.latin.uix.OrbitHints.DELETE); // Orbit Keyboard: banner
             }
 
             mLastX = x;
@@ -1142,6 +1169,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             sListener.onSwipeLanguageReleased();
             mProgressReported = false;
         }
+        if(mCursorMoved) org.futo.inputmethod.latin.uix.OrbitHints.clear(); // Orbit Keyboard: the slide is over
         if(mCursorMoved && currentKey != null && currentKey.getCode() == Constants.CODE_DELETE) {
             sListener.onUpWithDeletePointerActive();
         } else if(mCursorMoved) {
@@ -1176,6 +1204,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             if (mBatchInputArbiter.mayEndBatchInput(
                     eventTime, getActivePointerTrackerCount(), this)) {
                 sInGesture = false;
+                orbitClearLights();
             }
             showGestureTrail();
             return;

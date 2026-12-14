@@ -472,6 +472,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     // Implements {@link DrawingProxy#onKeyPressed(Key,boolean)}.
     @Override
     public void onKeyPressed(@Nonnull final Key key, final boolean withPreview) {
+        // Orbit Keyboard: never stay dimmed once the hold menu is gone
+        if (getAlpha() != 1.0f && !isShowingMoreKeysPanel()) {
+            setAlpha(1.0f);
+            org.futo.inputmethod.latin.uix.OrbitHints.clear();
+        }
         key.onPressed();
         invalidateKey(key);
         if (withPreview && !key.getNoKeyPreview()) {
@@ -665,6 +670,9 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         mSlidingKeyInputDrawingPreview.dismissSlidingKeyInputPreview();
         panel.showInParent(mDrawingPreviewPlacerView);
         mMoreKeysPanel = panel;
+        // Orbit Keyboard: the keyboard dims behind the hold menu, and the bar says what to do
+        setAlpha(0.4f);
+        org.futo.inputmethod.latin.uix.OrbitHints.show(org.futo.inputmethod.latin.uix.OrbitHints.HOLD);
     }
 
     public boolean isShowingMoreKeysPanel() {
@@ -681,6 +689,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         if (isShowingMoreKeysPanel()) {
             mMoreKeysPanel.removeFromParent();
             mMoreKeysPanel = null;
+        }
+        // Orbit Keyboard: undo the dimming
+        if (getAlpha() != 1.0f) {
+            setAlpha(1.0f);
+            org.futo.inputmethod.latin.uix.OrbitHints.clear();
         }
     }
 

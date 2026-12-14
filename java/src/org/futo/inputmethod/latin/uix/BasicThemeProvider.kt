@@ -253,13 +253,19 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
 
     private fun makeVisualStyle(background: Int, foreground: Int, highlight: Int, foregroundPressed: Int, roundedness: Dp): VisualStyleDescriptor {
         val bg = coloredRoundedRectangle(background, dp(roundedness))
-        val bgPressed = coloredRoundedRectangle(Color(highlight).compositeOver(Color(background)).toArgb(), dp(roundedness))
+        // Orbit Keyboard: a pressed key (and each key a swipe passes over) lights up in the accent color
+        val orbitLit = Color(background).alpha > 0.0f
+        val bgPressed = coloredRoundedRectangle(
+            if(orbitLit) colorScheme.primary.copy(alpha = 0.24f).compositeOver(Color(background)).toArgb()
+            else Color(highlight).compositeOver(Color(background)).toArgb(),
+            dp(roundedness)
+        )
         // Orbit Keyboard: keys with a background get a thin outline, like the launcher's chips
         if(Color(background).alpha > 0.0f) {
             val outlineWidth = dp(1.dp).toInt().coerceAtLeast(1)
             val outlineColor = colorScheme.outlineVariant.toArgb()
             bg.setStroke(outlineWidth, outlineColor)
-            bgPressed.setStroke(outlineWidth, outlineColor)
+            bgPressed.setStroke(outlineWidth, colorScheme.primary.toArgb())
         }
         val fgPressed = Color(foregroundPressed).compositeOver(Color(foreground)).toArgb()
 
@@ -452,10 +458,11 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
                 )
             } else {
                 VisualStyleDescriptor(
-                    backgroundDrawable = coloredRoundedRectangle(colorScheme.primary.toArgb(), dp(actionKeyRadius)),
+                    // Orbit Keyboard: the Enter key has a soft glow ring, like the launcher's main button
+                    backgroundDrawable = OrbitGlowPillDrawable(colorScheme.primary.toArgb(), colorScheme.primary.copy(alpha = 0.18f).toArgb(), dp(4.dp)),
                     foregroundColor    = colorScheme.onPrimary.toArgb(),
 
-                    backgroundDrawablePressed = coloredRoundedRectangle(colorScheme.secondaryContainer.toArgb(), dp(actionKeyRadius)),
+                    backgroundDrawablePressed = OrbitGlowPillDrawable(colorScheme.secondaryContainer.toArgb(), colorScheme.primary.copy(alpha = 0.3f).toArgb(), dp(4.dp)),
                     foregroundColorPressed    = colorScheme.onSecondaryContainer.toArgb()
                 )
             },

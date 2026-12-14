@@ -82,6 +82,34 @@ class OrbitCircleDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
+/** A pill with a soft, wider glow behind it. Used for the Enter key. */
+class OrbitGlowPillDrawable(
+    private val fillColor: Int,
+    private val glowColor: Int,
+    private val insetPx: Float
+) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val rect = android.graphics.RectF()
+    private var alphaValue = 255
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
+        paint.color = glowColor
+        paint.alpha = paint.alpha * alphaValue / 255
+        canvas.drawRoundRect(rect, rect.height() / 2.0f, rect.height() / 2.0f, paint)
+        rect.inset(insetPx, insetPx)
+        paint.color = fillColor
+        paint.alpha = paint.alpha * alphaValue / 255
+        canvas.drawRoundRect(rect, rect.height() / 2.0f, rect.height() / 2.0f, paint)
+    }
+
+    override fun setAlpha(alpha: Int) { alphaValue = alpha; invalidateSelf() }
+    override fun setColorFilter(colorFilter: ColorFilter?) { paint.colorFilter = colorFilter; invalidateSelf() }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
 /**
  * The space bar in thumb arc mode: a long pill turned to follow its ring. The key itself is a square;
  * the pill is drawn across it at the angle OrbitArc worked out when it placed the key.
