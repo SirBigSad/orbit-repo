@@ -798,7 +798,8 @@ data class LayoutEngine(
             OrbitArc.arrange(
                 orbitArcKeys, params.mId.mWidth, totalRowHeight.roundToInt(), density,
                 numberRow = this.rows.indexOfFirst { it.isNumberRow },
-                isAlphabet = params.mId.mElement.kind.isAlphabet
+                isAlphabet = params.mId.mElement.kind.isAlphabet,
+                left = OrbitArc.isLeft(context)
             ).forEach { params.onAddKey(it) }
             orbitArcKeys.clear()
         }

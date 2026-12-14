@@ -176,13 +176,35 @@ fun InnerRecognize(
     device: MutableState<MicrophoneDeviceState>? = null
 ) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        AnimatedRecognizeCircle(magnitude = magnitude)
+        // Orbit Keyboard: a round accent mic button with a glow, and a sound wave above it that follows your voice
+        val orbitLevel = animateValueChanges(magnitude.floatValue, 100)
+        val orbitAccent = MaterialTheme.colorScheme.primary
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val cx = size.width / 2.0f
+            val cy = size.height / 2.0f
+            val shape = floatArrayOf(10f, 22f, 34f, 18f, 40f, 26f, 14f, 30f, 20f, 12f, 28f, 36f, 16f)
+            val barWidth = 4.dp.toPx()
+            val gap = 5.dp.toPx()
+            val total = shape.size * barWidth + (shape.size - 1) * gap
+            val waveY = cy - 66.dp.toPx()
+            shape.forEachIndexed { i, h ->
+                val barHeight = (h.dp.toPx() * (0.3f + orbitLevel * 1.8f)).coerceIn(4.dp.toPx(), 44.dp.toPx())
+                drawRoundRect(
+                    color = orbitAccent.copy(alpha = if(i % 3 == 0) 0.55f else 1.0f),
+                    topLeft = Offset(cx - total / 2.0f + i * (barWidth + gap), waveY - barHeight / 2.0f),
+                    size = Size(barWidth, barHeight),
+                    cornerRadius = CornerRadius(barWidth / 2.0f, barWidth / 2.0f)
+                )
+            }
+            drawCircle(color = orbitAccent.copy(alpha = 0.18f), radius = 44.dp.toPx(), center = Offset(cx, cy))
+            drawCircle(color = orbitAccent, radius = 36.dp.toPx(), center = Offset(cx, cy))
+        }
 
         Icon(
             painter = painterResource(R.drawable.mic_2_),
             contentDescription = stringResource(R.string.stop_recording),
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer
+            modifier = Modifier.size(34.dp),
+            tint = MaterialTheme.colorScheme.onPrimary
         )
 
         val text = when (state.value) {
@@ -195,9 +217,19 @@ fun InnerRecognize(
             text,
             modifier = Modifier
                 .fillMaxWidth()
-                .offset(x = 0.dp, y = 48.dp),
+                .offset(x = 0.dp, y = 62.dp),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            "Offline. Your voice stays on the phone.",
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(x = 0.dp, y = 84.dp),
+            textAlign = TextAlign.Center,
+            style = Typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         BluetoothToggleIcon(device)

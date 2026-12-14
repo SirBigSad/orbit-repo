@@ -21,6 +21,10 @@ import android.graphics.RectF
 import org.futo.inputmethod.keyboard.Key
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.uix.PreferenceUtils
+import org.futo.inputmethod.latin.uix.actions.OrbitArcAction
+import org.futo.inputmethod.latin.uix.actions.OrbitArcSideAction
+import org.futo.inputmethod.latin.uix.actions.keyCode
+import org.futo.inputmethod.keyboard.KeyConsts
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -32,8 +36,31 @@ import kotlin.math.sqrt
 
 object OrbitArc {
     const val PREF_KEY = "orbit_thumb_arc"
+    private const val PREF_LEFT = "orbit_thumb_arc_left"
 
     @Volatile private var cached: Boolean? = null
+    @Volatile private var cachedLeft: Boolean? = null
+
+    /** True when the rings are set up for the left thumb. */
+    fun isLeft(context: Context): Boolean {
+        cachedLeft?.let { return it }
+        val value = try {
+            PreferenceUtils.getDefaultSharedPreferences(context).getBoolean(PREF_LEFT, false)
+        } catch(e: Exception) {
+            return false
+        }
+        cachedLeft = value
+        return value
+    }
+
+    /** Moves the rings to the other thumb. */
+    fun toggleSide(context: Context) {
+        val next = !isLeft(context)
+        cachedLeft = next
+        try {
+            PreferenceUtils.getDefaultSharedPreferences(context).edit().putBoolean(PREF_LEFT, next).apply()
+        } catch(e: Exception) { }
+    }
 
     @JvmStatic
     fun isOn(context: Context): Boolean {
@@ -106,8 +133,8 @@ object OrbitArc {
     private class SlotMap(val from: Float, val to: Float, val flatLeft: Float, val flatRight: Float)
     /** One ring: an oval [a] wide and [b] tall (as radii), and which part of the straight row each stretch of it stands for. */
     private class RingMap(val a: Float, val b: Float, val table: ArcTable, val lengthStart: Double, val lengthEnd: Double, val flatY: Float, val slots: List<SlotMap>)
-    private class SwipeMap(val cx: Float, val cy: Float, val rings: List<RingMap>, val flatRowHeight: Float)
-    private class Guide(val cx: Float, val cy: Float, val ovals: List<Pair<Float, Float>>, val dash: Float, val strokeWidth: Float)
+    private class SwipeMap(val cx: Float, val cy: Float, val rings: List<RingMap>, val flatRowHeight: Float, val mirrorWidth: Float?)
+    private class Guide(val cx: Float, val cy: Float, val ovals: List<Pair<Float, Float>>, val dash: Float, val strokeWidth: Float, val mirrorWidth: Float?)
 
     @Volatile private var swipeMap: SwipeMap? = null
     @Volatile private var guide: Guide? = null
@@ -128,7 +155,7 @@ object OrbitArc {
      * area in pixels. [numberRow] is the row index of the number row, or -1. If the layout does not look
      * like a normal keyboard (no Enter key, too few rows), the keys are returned unchanged.
      */
-    fun arrange(keys: List<Key>, width: Int, height: Int, density: Float, numberRow: Int, isAlphabet: Boolean): List<Key> {
+    fun arrange(keys: List<Key>, width: Int, height: Int, density: Float, numberRow: Int, isAlphabet: Boolean, left: Boolean): List<Key> {
         if(isAlphabet) swipeMap = null
         guide = null
 
@@ -208,7 +235,10 @@ object OrbitArc {
         val out = ArrayList<Key>(real.size)
         val ringMaps = ArrayList<RingMap>()
 
-        rings.forEachIndexed { ringIndex, slots ->
+        rings.forEachIndexed { ringIndex, ringSlots ->
+            // For the left thumb the whole picture is mirrored afterwards, so the order along each ring is
+            // reversed here to keep the letters reading left to right
+            val slots = if(left) ringSlots.reversed() else ringSlots
             val b = outerB - ringIndex * stepB
             val a = outerA - ringIndex * stepA
             val stretch = a / b
@@ -259,16 +289,61 @@ object OrbitArc {
         val hubSize = (hubRadius * 2.0f).roundToInt()
         out.add(place(enter, cx, cy, hubSize, hubSize, 6.0f * d, width, height))
 
+        // Two small buttons in the far corner: switch thumbs, and back to the full keyboard
+        val template = real.firstOrNull { it.code == Constants.CODE_SHIFT } ?: real.firstOrNull { !isCharacter(it) && it !== enter }
+        if(template != null) {
+            val cornerSize = (36.0f * d).roundToInt()
+            val cornerY = height - 26.0f * d
+            listOf(
+                Triple(OrbitArcSideAction.keyCode, "action_orbit_arc_side", 28.0f * d),
+                Triple(OrbitArcAction.keyCode, "action_orbit_arc", 72.0f * d)
+            ).forEachIndexed { i, (code, icon, centerX) ->
+                out.add(place(
+                    template.copy(
+                        code = code,
+                        label = "",
+                        iconId = icon,
+                        hintLabel = null,
+                        hintIconId = null,
+                        moreKeys = listOf(),
+                        moreKeysColumnAndFlags = 0,
+                        visualStyle = KeyVisualStyle.Functional,
+                        actionFlags = KeyConsts.ACTION_FLAGS_NO_KEY_PREVIEW,
+                        outputText = null,
+                        altCode = Constants.CODE_UNSPECIFIED,
+                        flickKeys = null,
+                        labelOverride = null,
+                        iconOverride = null,
+                        row = 90,
+                        column = i,
+                        swipeCodeOverride = null
+                    ),
+                    centerX, cornerY, cornerSize, cornerSize, 3.0f * d, width, height
+                ))
+            }
+        }
+
+        val placed = if(left) {
+            spaceAngle = -spaceAngle
+            out.map {
+                val x = width - it.x - it.width
+                it.copy(x = x, hitBox = Rect(width - it.hitBox.right, it.hitBox.top, width - it.hitBox.left, it.hitBox.bottom))
+            }
+        } else {
+            out
+        }
+        val mirrorWidth = if(left) width.toFloat() else null
+
         if(isAlphabet) {
             val rowHeight = if(ringMaps.size >= 2) (ringMaps[1].flatY - ringMaps[0].flatY) else stepB
-            swipeMap = SwipeMap(cx, cy, ringMaps, rowHeight)
+            swipeMap = SwipeMap(cx, cy, ringMaps, rowHeight, mirrorWidth)
         }
         guide = Guide(
             cx, cy,
             (0 until count - 1).map { (outerA - (it + 0.5f) * stepA) to (outerB - (it + 0.5f) * stepB) },
-            3.0f * d, 1.5f * d
+            3.0f * d, 1.5f * d, mirrorWidth
         )
-        return out
+        return placed
     }
 
     private fun place(key: Key, centerX: Float, centerY: Float, w: Int, h: Int, slack: Float, maxX: Int, maxY: Int): Key {
@@ -303,7 +378,7 @@ object OrbitArc {
         val rings = map.rings
         if(rings.size < 2) return null
 
-        val dx = x - map.cx
+        val dx = (map.mirrorWidth?.let { it - x } ?: x) - map.cx
         val dy = y - map.cy
 
         // Which two rings the point is between: outside means its "oval value" is above 1
@@ -364,12 +439,13 @@ object OrbitArc {
         guidePaint.color = color
         guidePaint.strokeWidth = g.strokeWidth
         guidePaint.pathEffect = DashPathEffect(floatArrayOf(g.dash * 0.4f, g.dash * 2.4f), 0.0f)
+        val centerX = g.mirrorWidth?.let { it - g.cx } ?: g.cx
         g.ovals.forEach { (a, b) ->
             guideRect.set(
-                offsetX + g.cx - a, offsetY + g.cy - b,
-                offsetX + g.cx + a, offsetY + g.cy + b
+                offsetX + centerX - a, offsetY + g.cy - b,
+                offsetX + centerX + a, offsetY + g.cy + b
             )
-            canvas.drawArc(guideRect, 170.0f, 110.0f, false, guidePaint)
+            canvas.drawArc(guideRect, if(g.mirrorWidth != null) 260.0f else 170.0f, 110.0f, false, guidePaint)
         }
     }
 }

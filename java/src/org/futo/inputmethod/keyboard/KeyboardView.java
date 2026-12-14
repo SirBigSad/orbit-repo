@@ -326,6 +326,11 @@ public class KeyboardView extends View {
                     && org.futo.inputmethod.v2keyboard.OrbitArc.isOn(getContext())) {
                 org.futo.inputmethod.v2keyboard.OrbitArc.drawGuides(canvas, getPaddingLeft(), getPaddingTop(), 0x30FFFFFF);
             }
+            // Orbit Keyboard: a dotted line joining the choices of a fanned-out hold menu
+            if (this instanceof MoreKeysKeyboardView) {
+                org.futo.inputmethod.latin.uix.OrbitHoldArc.draw(canvas, keyboard.getSortedKeys(),
+                        getPaddingLeft(), getPaddingTop(), getResources().getDisplayMetrics().density);
+            }
             // Draw all keys.
             for(int i=0; i<layers.size(); i++) {
                 int layer = layers.get(i);

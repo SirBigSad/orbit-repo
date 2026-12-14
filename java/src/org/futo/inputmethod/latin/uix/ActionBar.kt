@@ -594,8 +594,16 @@ fun LazyItemScope.ActionItem(idx: Int, action: Action, onSelect: (Action) -> Uni
         .fillMaxHeight()
 
     val contentCol = LocalKeyboardScheme.current.onBackground
+    // Orbit Keyboard: each tool sits in a ringed circle, like the launcher's round buttons
+    val orbitToolFill = LocalKeyboardScheme.current.keyboardContainer
+    val orbitToolRing = LocalKeyboardScheme.current.outlineVariant
 
     Box(modifier = modifier
+        .drawBehind {
+            val radius = 19.dp.toPx()
+            drawCircle(color = orbitToolFill, radius = radius, style = Fill)
+            drawCircle(color = orbitToolRing, radius = radius, style = Stroke(1.dp.toPx()))
+        }
         .clip(CircleShape)
         .combinedClickable(
             onLongClick = action.altPressImpl?.let { { onLongSelect(action) } },

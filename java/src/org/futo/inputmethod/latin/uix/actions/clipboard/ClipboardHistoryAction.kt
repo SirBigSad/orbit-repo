@@ -266,7 +266,7 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
         }
     }
 
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(16.dp) // Orbit Keyboard: rounder cards
 
     val color = if(clipboardEntry.pinned) {
         MaterialTheme.colorScheme.primaryContainer
@@ -275,7 +275,8 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
     }
 
     val mainModifier = modifier
-        .padding(2.dp)
+        .padding(4.dp)
+        .clip(shape)
         .combinedClickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = ripple(),
@@ -332,7 +333,8 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
 
     Surface(
         color = if(bitmap != null) Color.Transparent else color,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        // Orbit Keyboard: pinned clips get an accent outline
+        border = BorderStroke(1.dp, if(clipboardEntry.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         modifier = mainModifier,
         shape = shape,
     ) {

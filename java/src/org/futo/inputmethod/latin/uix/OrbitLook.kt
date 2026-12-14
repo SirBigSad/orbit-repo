@@ -218,3 +218,35 @@ object OrbitMotif {
         canvas.restore()
     }
 }
+
+/** The dotted line that joins the choices of a fanned-out hold menu. */
+object OrbitHoldArc {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val path = Path()
+
+    @JvmStatic
+    fun draw(canvas: Canvas, keys: Collection<org.futo.inputmethod.keyboard.Key>, offsetX: Float, offsetY: Float, density: Float) {
+        if(keys.size < 3) return
+        val sorted = keys.sortedBy { it.x }
+        val ys = sorted.map { it.y }
+        // Only a single fanned-out row gets the line: a plain grid of choices does not
+        if(ys.max() - ys.min() < 2 || ys.max() - ys.min() > sorted.first().height) return
+
+        path.rewind()
+        sorted.forEachIndexed { i, key ->
+            val x = offsetX + key.x + key.width / 2.0f
+            val y = offsetY + key.y + key.height / 2.0f
+            if(i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        paint.color = 0x55FFFFFF
+        paint.strokeWidth = 1.5f * density
+        paint.pathEffect = android.graphics.ComposePathEffect(
+            android.graphics.DashPathEffect(floatArrayOf(1.2f * density, 6.0f * density), 0.0f),
+            android.graphics.CornerPathEffect(24.0f * density)
+        )
+        canvas.drawPath(path, paint)
+    }
+}

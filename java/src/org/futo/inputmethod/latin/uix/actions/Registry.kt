@@ -46,6 +46,7 @@ val AllActionsMap = mapOf(
     // Orbit Keyboard: new buttons go at the end, so the numbering above stays the same
     "orbit_private" to OrbitPrivateAction,
     "orbit_arc" to OrbitArcAction,
+    "orbit_arc_side" to OrbitArcSideAction,
 )
 
 val ActionToId = AllActionsMap.entries.associate { it.value to it.key }

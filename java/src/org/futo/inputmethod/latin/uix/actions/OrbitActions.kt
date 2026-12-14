@@ -37,3 +37,14 @@ val OrbitArcAction = Action(
     },
     windowImpl = null,
 )
+
+val OrbitArcSideAction = Action(
+    icon = R.drawable.orbit_swap,
+    name = R.string.orbit_action_arc_side,
+    simplePressImpl = { manager, _ ->
+        val context = manager.getContext()
+        org.futo.inputmethod.v2keyboard.OrbitArc.toggleSide(context)
+        (context as? org.futo.inputmethod.latin.LatinIME)?.orbitRebuildKeyboard()
+    },
+    windowImpl = null,
+)

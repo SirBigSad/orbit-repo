@@ -28,4 +28,5 @@
     <string name="orbit_hint_delete" translatable="false">Let go to delete the marked words</string>
     <string name="orbit_hint_hold" translatable="false">Slide to one, then let go</string>
     <string name="orbit_hint_secure" translatable="false">Autocorrect and learning are off here</string>
+    <string name="orbit_action_arc_side" translatable="false">Thumb arc: switch sides</string>
 </resources>

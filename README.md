@@ -41,6 +41,11 @@ To go back, pick your old keyboard under Android Settings › General management
 - **Swipe lights.** Keys light up in the accent color as a swipe passes over them, and when tapped.
 - **Small touches.** The keyboard dims behind the hold menu, Enter has a glow ring, and suggestions from your
   contacts or shortcuts carry a small icon.
+- **Either thumb.** In thumb arc mode, two small buttons in the far corner switch the rings to the other thumb
+  and go back to the full keyboard.
+- **Orbit styling elsewhere.** Tools sit in ringed circles, clipboard cards are rounder with an accent outline
+  when pinned, the hold menu's choices are joined by a dotted arc, and the voice screen has a round accent mic
+  with a sound wave.
 - **Defaults.** Number row on, symbol hints on keys, swiping from backspace deletes whole words,
   clipboard history on, and clipboard and editing tools first in the toolbar.
 - Its own name, icon and app id. FUTO's update checker is off, since FUTO's builds can't install over this one.
@@ -58,6 +63,8 @@ clipboard pins, edit tools, sound and vibration strength, and exporting settings
 
 - **Flick down for a symbol.** Sliding off a key is how a swipe-typed word starts, so the two can't be told apart.
   Hold the key instead.
+- **Following the launcher's pinned month.** The keyboard follows the calendar month. Matching a month or
+  holiday look chosen in the launcher needs the launcher to share that choice.
 
 ## Building
 
