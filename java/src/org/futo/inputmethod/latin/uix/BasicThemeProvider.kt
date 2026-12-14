@@ -543,10 +543,10 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
             KeyVisualStyle.Spacebar to when {
                 // Orbit Keyboard: in thumb arc mode the space bar is a pill turned to follow its ring
                 orbitArcOn -> VisualStyleDescriptor(
-                    backgroundDrawable = OrbitTurnedPillDrawable(keyColor, colorScheme.outlineVariant.toArgb(), dp(1.dp)),
+                    backgroundDrawable = OrbitTurnedPillDrawable(colorScheme.keyboardContainerVariant.toArgb(), colorScheme.outline.toArgb(), dp(1.dp), colorScheme.onSurfaceVariant.toArgb()),
                     foregroundColor = onKeyColor,
                     backgroundDrawablePressed = OrbitTurnedPillDrawable(
-                        Color(highlight).compositeOver(Color(keyColor)).toArgb(), colorScheme.outlineVariant.toArgb(), dp(1.dp)
+                        colorScheme.primaryContainer.toArgb(), colorScheme.primary.toArgb(), dp(1.dp), colorScheme.onPrimaryContainer.toArgb()
                     ),
                     foregroundColorPressed = onKeyColor
                 )

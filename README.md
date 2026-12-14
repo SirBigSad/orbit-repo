@@ -30,9 +30,10 @@ To go back, pick your old keyboard under Android Settings › General management
 - **Fan-out hold menu.** Holding a key fans its choices out in an arc of pills, like holding an app in the launcher.
 - **Orbit toolbar.** The orbit mark opens the tools, round buttons have a thin ring, and the word that is about
   to replace yours sits in an accent pill.
-- **Thumb arc.** A toolbar button (the orbit mark, "Thumb arc"). The letters move onto wide rings around a
-  round Enter key by the bottom-right corner, for typing with the right thumb. Backspace is at the top end of
-  the outer ring, shift starts the second ring, and the space bar is a long curved pill on the inner ring.
+- **Thumb arc.** A toolbar button (the orbit mark, "Thumb arc"). The letters move onto rings around a round
+  Enter key by the bottom-right corner, for typing with the right thumb, and stay out of the left quarter of the
+  screen. Backspace is at the top end of the outer ring, shift sits beside "z", and the space bar is a long
+  curved pill on the inner ring.
   The number row is hidden in this mode (digits are on the ?123 page). Swipe typing works: each point of the
   swipe is mapped back to the straight keyboard before the engine reads it.
 - **Defaults.** Number row on, symbol hints on keys, swiping from backspace deletes whole words,

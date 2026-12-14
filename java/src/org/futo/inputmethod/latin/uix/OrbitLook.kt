@@ -89,10 +89,12 @@ class OrbitCircleDrawable(
 class OrbitTurnedPillDrawable(
     private val fillColor: Int,
     private val ringColor: Int,
-    private val ringWidthPx: Float
+    private val ringWidthPx: Float,
+    private val markColor: Int
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = android.graphics.RectF()
+    private val markPath = Path()
     private var alphaValue = 255
 
     override fun draw(canvas: Canvas) {
@@ -116,6 +118,20 @@ class OrbitTurnedPillDrawable(
         paint.alpha = paint.alpha * alphaValue / 255
         rect.inset(ringWidthPx / 2.0f, ringWidthPx / 2.0f)
         canvas.drawRoundRect(rect, thickness / 2.0f, thickness / 2.0f, paint)
+        // The space mark: a shallow tray shape in the middle of the pill
+        val markHalf = length * 0.16f
+        val markDrop = thickness * 0.14f
+        paint.strokeWidth = ringWidthPx * 2.0f
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        paint.color = markColor
+        paint.alpha = paint.alpha * alphaValue / 255
+        markPath.rewind()
+        markPath.moveTo(cx - markHalf, cy - markDrop)
+        markPath.lineTo(cx - markHalf, cy + markDrop)
+        markPath.lineTo(cx + markHalf, cy + markDrop)
+        markPath.lineTo(cx + markHalf, cy - markDrop)
+        canvas.drawPath(markPath, paint)
         canvas.restore()
     }
 

@@ -4,9 +4,10 @@ package org.futo.inputmethod.v2keyboard
 // Takes the keys of a normal keyboard and places them on rings around the Enter key, which sits near
 // the bottom-right corner under the right thumb, like the wheel in the Orbit launcher.
 //
-// The rings are wide ovals, so the keys can be nearly full size. The top letter row is the outer ring,
-// with backspace at its top end. Shift starts the second ring. The bottom row (?123, comma, space,
-// period) is the inner ring, with the space bar as a long curved pill.
+// The rings are ovals that keep an even gap between them and stay out of the left quarter of the screen,
+// where a right thumb cannot reach. The top letter row is the outer ring, with backspace at its top end.
+// Shift starts the bottom letter ring, next to "z". The bottom row (?123, comma, space, period) is the
+// inner ring, with the space bar as a long curved pill.
 //
 // For swipe typing, every touch point is mapped back to where it would be on the straight keyboard
 // (see unwarp), so the swipe engine sees an ordinary QWERTY swipe.
@@ -103,9 +104,10 @@ object OrbitArc {
 
     private class Slot(val key: Key, val weight: Float, val flatLeft: Float, val flatRight: Float)
     private class SlotMap(val from: Float, val to: Float, val flatLeft: Float, val flatRight: Float)
-    private class RingMap(val radius: Float, val lengthStart: Double, val lengthEnd: Double, val flatY: Float, val slots: List<SlotMap>)
-    private class SwipeMap(val cx: Float, val cy: Float, val table: ArcTable, val rings: List<RingMap>, val flatRowHeight: Float)
-    private class Guide(val cx: Float, val cy: Float, val stretch: Float, val radii: List<Float>, val dash: Float, val strokeWidth: Float)
+    /** One ring: an oval [a] wide and [b] tall (as radii), and which part of the straight row each stretch of it stands for. */
+    private class RingMap(val a: Float, val b: Float, val table: ArcTable, val lengthStart: Double, val lengthEnd: Double, val flatY: Float, val slots: List<SlotMap>)
+    private class SwipeMap(val cx: Float, val cy: Float, val rings: List<RingMap>, val flatRowHeight: Float)
+    private class Guide(val cx: Float, val cy: Float, val ovals: List<Pair<Float, Float>>, val dash: Float, val strokeWidth: Float)
 
     @Volatile private var swipeMap: SwipeMap? = null
     @Volatile private var guide: Guide? = null
@@ -148,7 +150,7 @@ object OrbitArc {
         val bottom = (byRow[bottomIndex] ?: return keys).sortedBy { it.x }.filter { it !== enter }
 
         // Letters stay on their ring. Backspace and other keys from the right side go to the top end of
-        // the outer ring; shift and other keys from the left side start the second ring.
+        // the outer ring; shift and other keys from the left side start the last letter ring, beside "z".
         val leftExtras = mutableListOf<Key>()
         val rightExtras = mutableListOf<Key>()
         val letterRings = upper.map { row ->
@@ -166,7 +168,7 @@ object OrbitArc {
                 val edge = slots.last().flatRight
                 rightExtras.forEach { slots.add(Slot(it, 1.0f, edge, edge)) }
             }
-            if(i == 1) {
+            if(i == letterRings.size - 1) {
                 val edge = slots.first().flatLeft
                 leftExtras.reversed().forEach { slots.add(0, Slot(it, 1.0f, edge, edge)) }
             }
@@ -185,31 +187,42 @@ object OrbitArc {
         val d = density
         val inset = 46.0f * d                 // how far the Enter key's center is from the right and bottom edges
         val hubRadius = 27.0f * d
-        val half = 19.0f * d                  // half of the largest key
+        val half = 20.0f * d                  // half of the largest key
         val cx = width - inset
         val cy = height - inset
-        val outerRadius = cy - half - 2.0f * d
-        val innerRadius = hubRadius + 22.0f * d
-        if(outerRadius - innerRadius < 24.0f * d * (rings.size - 1)) return keys
-        val step = min(48.0f * d, (outerRadius - innerRadius) / (rings.size - 1))
-        // The rings are wider than they are tall, as far as the keyboard's width allows
-        val stretch = ((cx - half - 2.0f * d) / outerRadius).coerceIn(1.0f, 1.6f)
-        val table = ArcTable(stretch)
+        val count = rings.size
+
+        // Height of each oval: evenly spaced from just under the top edge down to just outside the Enter key
+        val outerB = cy - half - 2.0f * d
+        val innerB = hubRadius + 22.0f * d
+        if(outerB - innerB < 24.0f * d * (count - 1)) return keys
+        val stepB = min(48.0f * d, (outerB - innerB) / (count - 1))
+
+        // Width of each oval: the outer one stops short of the left quarter of the screen, which a right
+        // thumb cannot reach, and the others follow at an even gap
+        val outerA = (cx - width * 0.22f - half).coerceAtLeast(outerB * 0.8f)
+        val lastB = outerB - (count - 1) * stepB
+        val stepA = min(42.0f * d, (outerA - lastB * 1.25f) / (count - 1))
+        if(stepA < 22.0f * d) return keys
 
         val out = ArrayList<Key>(real.size)
         val ringMaps = ArrayList<RingMap>()
 
         rings.forEachIndexed { ringIndex, slots ->
-            val radius = outerRadius - ringIndex * step
+            val b = outerB - ringIndex * stepB
+            val a = outerA - ringIndex * stepA
+            val stretch = a / b
+            val table = ArcTable(stretch)
             // A ring may run a little past "straight left" and "straight up", as far as the edges allow
             val slack = inset - half - 2.0f * d
-            val start = PI - asin((slack / radius).coerceIn(0.0f, 0.75f).toDouble())
-            val end = 1.5 * PI + asin((slack / (radius * stretch)).coerceIn(0.0f, 0.75f).toDouble())
+            val start = PI - asin((slack / b).coerceIn(0.0f, 0.75f).toDouble())
+            val end = 1.5 * PI + asin((slack / a).coerceIn(0.0f, 0.75f).toDouble())
             val lengthStart = table.lengthAt(start)
             val lengthEnd = table.lengthAt(end)
             val totalWeight = slots.sumOf { it.weight.toDouble() }
-            val pitch = (radius * (lengthEnd - lengthStart) / totalWeight).toFloat()
-            val size = min(min(pitch - 3.0f * d, step - 4.0f * d), 2.0f * half).coerceAtLeast(18.0f * d)
+            val pitch = (b * (lengthEnd - lengthStart) / totalWeight).toFloat()
+            // Keys sit edge to edge along the ring, and never wider than the gap to the next ring
+            val size = min(min(pitch - 1.5f * d, min(stepB, stepA) - 3.0f * d), 2.0f * half).coerceAtLeast(18.0f * d)
 
             val slotMaps = ArrayList<SlotMap>()
             var used = 0.0
@@ -220,37 +233,41 @@ object OrbitArc {
                 slotMaps.add(SlotMap(from.toFloat(), to.toFloat(), slot.flatLeft, slot.flatRight))
 
                 val angle = table.angleAt(lengthStart + (from + to) / 2.0 * (lengthEnd - lengthStart))
-                val centerX = cx + radius * stretch * cos(angle).toFloat()
-                val centerY = cy + radius * sin(angle).toFloat()
+                val centerX = cx + a * cos(angle).toFloat()
+                val centerY = cy + b * sin(angle).toFloat()
 
                 if(slot.key.code == Constants.CODE_SPACE) {
                     // The space bar is a long pill turned to follow the ring. Its key is a square big enough to hold it.
-                    val length = (pitch * slot.weight - 4.0f * d).roundToInt()
-                    val tangentX = -stretch * sin(angle).toFloat()
-                    val tangentY = cos(angle).toFloat()
+                    val length = (pitch * slot.weight - 3.0f * d).roundToInt()
+                    val tangentX = -a * sin(angle).toFloat()
+                    val tangentY = b * cos(angle).toFloat()
                     spaceAngle = Math.toDegrees(atan2(tangentY, tangentX).toDouble()).toFloat()
                     spaceThickness = size
                     out.add(place(slot.key, centerX, centerY, length, length, 2.0f * d, width, height))
                 } else {
                     val keySize = size.roundToInt()
-                    out.add(place(slot.key, centerX, centerY, keySize, keySize, (pitch - size) / 2.0f + 3.0f * d, width, height))
+                    out.add(place(slot.key, centerX, centerY, keySize, keySize, (pitch - size) / 2.0f + 4.0f * d, width, height))
                 }
             }
 
             val flatY = slots.map { it.key }.filter { isCharacter(it) || it.code == Constants.CODE_SPACE }
                 .ifEmpty { slots.map { it.key } }
                 .map { it.y + it.height / 2.0f + it.verticalGap / 2.0f }.average().toFloat()
-            ringMaps.add(RingMap(radius, lengthStart, lengthEnd, flatY, slotMaps))
+            ringMaps.add(RingMap(a, b, table, lengthStart, lengthEnd, flatY, slotMaps))
         }
 
         val hubSize = (hubRadius * 2.0f).roundToInt()
         out.add(place(enter, cx, cy, hubSize, hubSize, 6.0f * d, width, height))
 
         if(isAlphabet) {
-            val rowHeight = if(ringMaps.size >= 2) (ringMaps[1].flatY - ringMaps[0].flatY) else step
-            swipeMap = SwipeMap(cx, cy, table, ringMaps, rowHeight)
+            val rowHeight = if(ringMaps.size >= 2) (ringMaps[1].flatY - ringMaps[0].flatY) else stepB
+            swipeMap = SwipeMap(cx, cy, ringMaps, rowHeight)
         }
-        guide = Guide(cx, cy, stretch, (0 until rings.size - 1).map { outerRadius - (it + 0.5f) * step }, 3.0f * d, 1.5f * d)
+        guide = Guide(
+            cx, cy,
+            (0 until count - 1).map { (outerA - (it + 0.5f) * stepA) to (outerB - (it + 0.5f) * stepB) },
+            3.0f * d, 1.5f * d
+        )
         return out
     }
 
@@ -286,29 +303,45 @@ object OrbitArc {
         val rings = map.rings
         if(rings.size < 2) return null
 
-        val dx = (x - map.cx) / map.table.stretch
+        val dx = x - map.cx
         val dy = y - map.cy
-        val radius = sqrt(dx * dx + dy * dy)
-        var t = atan2(dy.toDouble(), dx.toDouble())
+
+        // Which two rings the point is between: outside means its "oval value" is above 1
+        fun ovalValue(a: Float, b: Float) = (dx / a) * (dx / a) + (dy / b) * (dy / b)
+        var i = 0
+        while(i < rings.size - 2 && ovalValue(rings[i + 1].a, rings[i + 1].b) < 1.0f) i++
+        val outer = rings[i]
+        val inner = rings[i + 1]
+
+        // How far from the outer ring toward the inner one: 0 on the outer ring, 1 on the inner ring.
+        // Found by sliding an oval between the two until it passes through the point.
+        var lo = -0.6f
+        var hi = 1.6f
+        for(n in 0 until 22) {
+            val mid = (lo + hi) / 2.0f
+            val a = outer.a + (inner.a - outer.a) * mid
+            val b = outer.b + (inner.b - outer.b) * mid
+            if(a <= 1.0f || b <= 1.0f || ovalValue(a, b) > 1.0f) hi = mid else lo = mid
+        }
+        val between = (lo + hi) / 2.0f
+        val ovalA = (outer.a + (inner.a - outer.a) * between).coerceAtLeast(1.0f)
+        val ovalB = (outer.b + (inner.b - outer.b) * between).coerceAtLeast(1.0f)
+
+        var t = atan2((dy / ovalB).toDouble(), (dx / ovalA).toDouble())
         if(t < 0.0) t += 2.0 * PI
         // Points to the right of or below the Enter key are treated as the nearest end of the rings
         if(t < T_START) t = if(t < PI / 4.0) T_END else T_START
         if(t > T_END) t = T_END
-        val length = map.table.lengthAt(t)
 
-        // Which two rings the point is between, and how far along
-        var i = 0
-        while(i < rings.size - 2 && radius < rings[i + 1].radius) i++
-        val a = rings[i]
-        val b = rings[i + 1]
-        val between = ((a.radius - radius) / (a.radius - b.radius)).coerceIn(-0.6f, 1.6f)
-
-        val flatX = flatXOn(a, length) + (flatXOn(b, length) - flatXOn(a, length)) * between.coerceIn(0.0f, 1.0f)
-        val flatY = a.flatY + (b.flatY - a.flatY) * between
+        val flatOuter = flatXOn(outer, t)
+        val flatInner = flatXOn(inner, t)
+        val flatX = flatOuter + (flatInner - flatOuter) * between.coerceIn(0.0f, 1.0f)
+        val flatY = outer.flatY + (inner.flatY - outer.flatY) * between
         return flatX to flatY
     }
 
-    private fun flatXOn(ring: RingMap, length: Double): Float {
+    private fun flatXOn(ring: RingMap, t: Double): Float {
+        val length = ring.table.lengthAt(t)
         val span = ring.lengthEnd - ring.lengthStart
         val f = (if(span > 0.0) (length - ring.lengthStart) / span else 0.0).coerceIn(0.0, 1.0).toFloat()
         val slot = ring.slots.firstOrNull { f <= it.to } ?: ring.slots.last()
@@ -331,10 +364,10 @@ object OrbitArc {
         guidePaint.color = color
         guidePaint.strokeWidth = g.strokeWidth
         guidePaint.pathEffect = DashPathEffect(floatArrayOf(g.dash * 0.4f, g.dash * 2.4f), 0.0f)
-        g.radii.forEach { r ->
+        g.ovals.forEach { (a, b) ->
             guideRect.set(
-                offsetX + g.cx - r * g.stretch, offsetY + g.cy - r,
-                offsetX + g.cx + r * g.stretch, offsetY + g.cy + r
+                offsetX + g.cx - a, offsetY + g.cy - b,
+                offsetX + g.cx + a, offsetY + g.cy + b
             )
             canvas.drawArc(guideRect, 170.0f, 110.0f, false, guidePaint)
         }
