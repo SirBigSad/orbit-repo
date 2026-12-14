@@ -191,7 +191,7 @@ final class GestureTrailDrawingPoints {
         if (startIndex < trailSize) {
             // Orbit Keyboard: the trail is a thin bright line inside a soft, wide glow, with a dot under the finger.
             final RoundedLine roundedLine = mRoundedLine;
-            final float glowWidth = params.mTrailStartWidth * 1.9f;
+            final float glowWidth = params.mTrailStartWidth * 2.3f;
             final int glowReach = (int)Math.ceil(glowWidth / 2.0f) + 1;
 
             // First the glow: one smooth stroke through the newer part of the trail.
@@ -220,11 +220,19 @@ final class GestureTrailDrawingPoints {
                 paint.setStrokeWidth(glowWidth);
                 paint.setStrokeCap(Paint.Cap.ROUND);
                 paint.setStrokeJoin(Paint.Join.ROUND);
-                paint.setAlpha(newestAlpha * 52 / 255);
+                paint.setAlpha(newestAlpha * 30 / 255);
+                canvas.drawPath(mOrbitGlowPath, paint);
+                // A second, narrower pass makes the glow denser near the line
+                paint.setStrokeWidth(glowWidth * 0.55f);
+                paint.setAlpha(newestAlpha * 46 / 255);
                 canvas.drawPath(mOrbitGlowPath, paint);
             }
 
             // Then the bright line, which thins and fades toward its tail.
+            final int orbitHotColor = Color.rgb(
+                (Color.red(params.mTrailColor) + 255 * 2) / 3,
+                (Color.green(params.mTrailColor) + 255 * 2) / 3,
+                (Color.blue(params.mTrailColor) + 255 * 2) / 3);
             paint.setColor(params.mTrailColor);
             paint.setStyle(Paint.Style.FILL);
             int p1x = getXCoordValue(xCoords[startIndex]);
@@ -248,6 +256,14 @@ final class GestureTrailDrawingPoints {
                         final int alpha = getAlpha(elapsedTime, params);
                         paint.setAlpha(alpha);
                         canvas.drawPath(path, paint);
+                        // A pale center line, so the trail looks lit from within
+                        final Path center = roundedLine.makePath(p1x, p1y, body1 * 0.42f, p2x, p2y, body2 * 0.42f);
+                        if (!center.isEmpty()) {
+                            paint.setColor(orbitHotColor);
+                            paint.setAlpha(alpha * 200 / 255);
+                            canvas.drawPath(center, paint);
+                            paint.setColor(params.mTrailColor);
+                        }
                     }
                 }
                 p1x = p2x;
@@ -261,8 +277,12 @@ final class GestureTrailDrawingPoints {
                 final int hx = getXCoordValue(xCoords[trailSize - 1]);
                 final int hy = yCoords[trailSize - 1];
                 final float headRadius = params.mTrailStartWidth * 0.5f;
+                paint.setColor(params.mTrailColor);
                 paint.setAlpha(Constants.Color.ALPHA_OPAQUE);
                 canvas.drawCircle(hx, hy, headRadius, paint);
+                paint.setColor(orbitHotColor);
+                canvas.drawCircle(hx, hy, headRadius * 0.45f, paint);
+                paint.setColor(params.mTrailColor);
             }
             if (DEBUG_SHOW_POINTS) {
                 debugDrawPoints(canvas, startIndex, trailSize, paint);

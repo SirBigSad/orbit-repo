@@ -251,7 +251,55 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         addState(stateSet, drawable)
     }
 
+    /**
+     * Orbit Keyboard: a keycap. The face is a little lighter at the top than at the bottom, has a fine
+     * outline, and sits on a thin dark lip, which reads as a soft shadow under the key.
+     */
+    private fun orbitKeycap(base: Color, outline: Color, radius: Float): Drawable {
+        val lip = dp(1.5.dp).toInt().coerceAtLeast(1)
+        val shadow = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radius
+            setColor(Color.Black.copy(alpha = 0.38f).toArgb())
+        }
+        val face = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.White.copy(alpha = 0.075f).compositeOver(base).toArgb(), base.toArgb())
+        ).apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radius
+            setStroke(dp(1.dp).toInt().coerceAtLeast(1), outline.toArgb())
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf<Drawable>(shadow, face)).apply {
+            setLayerInset(0, 0, lip, 0, 0)
+            setLayerInset(1, 0, 0, 0, lip)
+        }
+    }
+
     private fun makeVisualStyle(background: Int, foreground: Int, highlight: Int, foregroundPressed: Int, roundedness: Dp): VisualStyleDescriptor {
+        // Orbit Keyboard: keys with a background are drawn as soft keycaps (see orbitKeycap)
+        if(Color(background).alpha > 0.0f) {
+            val lit = colorScheme.primary.copy(alpha = 0.18f).compositeOver(Color(background))
+            val cap = orbitKeycap(Color(background), colorScheme.outlineVariant.copy(alpha = 0.7f).compositeOver(Color(background)), dp(roundedness))
+            val capPressed = orbitKeycap(lit, colorScheme.primary.copy(alpha = 0.55f).compositeOver(lit), dp(roundedness))
+            val fgLit = Color(foregroundPressed).compositeOver(Color(foreground)).toArgb()
+            val flickFill = Color(foreground).let { it.copy(alpha = it.alpha * 0.92f) }.toArgb()
+            return VisualStyleDescriptor(
+                backgroundDrawable = cap,
+                foregroundColor    = foreground,
+
+                backgroundDrawablePressed = capPressed,
+                foregroundColorPressed = fgLit,
+
+                backgroundDrawableFlicking = buildMap {
+                    Direction.entries.forEach {
+                        put(it, FlickClipDrawable(capPressed, coloredRoundedRectangle(flickFill, dp(roundedness)), it))
+                    }
+                    put(null, capPressed)
+                }
+            )
+        }
+
         val bg = coloredRoundedRectangle(background, dp(roundedness))
         // Orbit Keyboard: a pressed key (and each key a swipe passes over) lights up in the accent color
         val orbitLit = Color(background).alpha > 0.0f
@@ -437,7 +485,7 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         val roundness = advanced.keyRoundness
         // Orbit Keyboard: round keys in thumb arc mode
         val orbitArcOn = org.futo.inputmethod.v2keyboard.OrbitArc.isOn(context)
-        val keyCornerRadius = if(orbitArcOn) 48.dp else 9.dp * roundness
+        val keyCornerRadius = if(orbitArcOn) 48.dp else 11.dp * roundness
 
         val spaceCornerRadius = if(keyBorders) {
             keyCornerRadius
