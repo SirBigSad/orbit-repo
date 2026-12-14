@@ -82,6 +82,49 @@ class OrbitCircleDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
+/**
+ * The space bar in thumb arc mode: a long pill turned to follow its ring. The key itself is a square;
+ * the pill is drawn across it at the angle OrbitArc worked out when it placed the key.
+ */
+class OrbitTurnedPillDrawable(
+    private val fillColor: Int,
+    private val ringColor: Int,
+    private val ringWidthPx: Float
+) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = android.graphics.RectF()
+    private var alphaValue = 255
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val cx = b.exactCenterX()
+        val cy = b.exactCenterY()
+        val length = minOf(b.width(), b.height()).toFloat()
+        val thickness = org.futo.inputmethod.v2keyboard.OrbitArc.spaceThickness
+            .let { if(it <= 0.0f) length / 2.5f else it }.coerceAtMost(length)
+        rect.set(cx - length / 2.0f, cy - thickness / 2.0f, cx + length / 2.0f, cy + thickness / 2.0f)
+
+        canvas.save()
+        canvas.rotate(org.futo.inputmethod.v2keyboard.OrbitArc.spaceAngle, cx, cy)
+        paint.style = Paint.Style.FILL
+        paint.color = fillColor
+        paint.alpha = paint.alpha * alphaValue / 255
+        canvas.drawRoundRect(rect, thickness / 2.0f, thickness / 2.0f, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = ringWidthPx
+        paint.color = ringColor
+        paint.alpha = paint.alpha * alphaValue / 255
+        rect.inset(ringWidthPx / 2.0f, ringWidthPx / 2.0f)
+        canvas.drawRoundRect(rect, thickness / 2.0f, thickness / 2.0f, paint)
+        canvas.restore()
+    }
+
+    override fun setAlpha(alpha: Int) { alphaValue = alpha; invalidateSelf() }
+    override fun setColorFilter(colorFilter: ColorFilter?) { paint.colorFilter = colorFilter; invalidateSelf() }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
 /** The launcher's little picture for each month (snowflake, heart, clover...), drawn on the space bar. */
 object OrbitMotif {
     // For each month: a filled shape and a stroked shape, on a 24 x 24 grid. Empty means none.

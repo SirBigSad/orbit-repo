@@ -862,6 +862,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         if (keyboard == null) {
             return;
         }
+        // Orbit Keyboard: the turned space bar in thumb arc mode has no room for the language name
+        if (key.getWidth() == key.getHeight()
+                && org.futo.inputmethod.v2keyboard.OrbitArc.isOn(getContext())) {
+            return;
+        }
         int width = key.getWidth();
         int height = key.getHeight();
         canvas.save();

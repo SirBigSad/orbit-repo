@@ -176,9 +176,7 @@ public class SettingsValues {
                         RegistryKt.getDefaultActionKey()
                 ));
         mShowsActionKey = mActionKeyId != -1;
-        mIsNumberRowEnabledByUser = prefs.getBoolean(Settings.PREF_ENABLE_NUMBER_ROW, true /* Orbit Keyboard: number row on by default */)
-                // Orbit Keyboard: thumb arc mode has no room for a number row; the digits are on the ?123 page
-                && !prefs.getBoolean(org.futo.inputmethod.v2keyboard.OrbitArc.PREF_KEY, false);
+        mIsNumberRowEnabledByUser = prefs.getBoolean(Settings.PREF_ENABLE_NUMBER_ROW, true /* Orbit Keyboard: number row on by default */);
         mIsNumberRowEnabled = mIsNumberRowEnabledByUser
                 || (inputAttributes.mIsPasswordField && !inputAttributes.mIsNumericalPasswordField)
                 || inputAttributes.mIsEmailField;

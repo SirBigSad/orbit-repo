@@ -321,6 +321,11 @@ public class KeyboardView extends View {
                 canvas.drawColor(Color.BLACK, PorterDuff.Mode.CLEAR);
                 background.draw(canvas);
             }
+            // Orbit Keyboard: dotted ring lines under the keys in thumb arc mode
+            if (this instanceof MainKeyboardView
+                    && org.futo.inputmethod.v2keyboard.OrbitArc.isOn(getContext())) {
+                org.futo.inputmethod.v2keyboard.OrbitArc.drawGuides(canvas, getPaddingLeft(), getPaddingTop(), 0x30FFFFFF);
+            }
             // Draw all keys.
             for(int i=0; i<layers.size(); i++) {
                 int layer = layers.get(i);

@@ -44,15 +44,29 @@ internal fun getKeyXY(key: Key, keyboard: Keyboard): Pair<Float, Float> {
     var xMid = key.drawX + key.drawWidth/2.0f
     var yMid = key.y + key.verticalGap/2.0f + key.height/2.0f
 
+    // Orbit Keyboard: in thumb arc mode, use where the key would be on the straight keyboard
+    org.futo.inputmethod.v2keyboard.OrbitArc.unwarp(xMid, yMid)?.let {
+        xMid = it.first
+        yMid = it.second
+    }
+
     xMid /= keyboard.mBaseWidth
     yMid *= (1.0f / (keyboard.mBaseHeight - keyboard.mPadding.bottom)) * (4.0f / 3.0f)
 
     return xMid to yMid
 }
 
-internal fun getKeyYBottom(key: Key, keyboard: Keyboard): Float =
-    (key.y + key.verticalGap + key.height) *
-            ((1.0f / (keyboard.mBaseHeight - keyboard.mPadding.bottom)) * (4.0f / 3.0f))
+internal fun getKeyYBottom(key: Key, keyboard: Keyboard): Float {
+    // Orbit Keyboard: in thumb arc mode, use the bottom of the key's row on the straight keyboard
+    val arcRowHeight = org.futo.inputmethod.v2keyboard.OrbitArc.flatRowHeight()
+    val arcCenter = org.futo.inputmethod.v2keyboard.OrbitArc.unwarp(key.x + key.width / 2.0f, key.y + key.height / 2.0f)
+    val bottom = if(arcRowHeight != null && arcCenter != null) {
+        arcCenter.second + arcRowHeight / 2.0f
+    } else {
+        (key.y + key.verticalGap + key.height).toFloat()
+    }
+    return bottom * ((1.0f / (keyboard.mBaseHeight - keyboard.mPadding.bottom)) * (4.0f / 3.0f))
+}
 
 
 val Key.swipeCode: Int get() = swipeCodeOverride ?: code
@@ -418,15 +432,25 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
         val keyboardHeight = kb.mBaseHeight - kb.mPadding.bottom
 
         val earliestTime = segments[0].t.get(0).toFloat()
-        val transformSegment = { seg: InputPointers.GestureSegment -> SwipeDecoder.SwipeSeg(
-            x = seg.x.primitiveArray.take(seg.x.length).map {
-                it.toFloat() / keyboardWidth * appliedLayoutInfo.sx + appliedLayoutInfo.ox
-            }.toFloatArray(),
-            y = seg.y.primitiveArray.take(seg.y.length).map {
-                minOf(1.0f, (it.toFloat() / keyboardHeight) * (4.0f / 3.0f) * appliedLayoutInfo.sy + appliedLayoutInfo.oy )
-            }.toFloatArray(),
-            t = seg.t.primitiveArray.take(seg.t.length).map { it - earliestTime }.toFloatArray()
-        ) }
+        val transformSegment = { seg: InputPointers.GestureSegment ->
+            // Orbit Keyboard: in thumb arc mode each point of the swipe is moved to where it would be on
+            // the straight keyboard, so the swipe is read as an ordinary one
+            val rawX = seg.x.primitiveArray.take(seg.x.length).map { it.toFloat() }
+            val rawY = seg.y.primitiveArray.take(seg.y.length).map { it.toFloat() }
+            val straight = rawX.indices.map { i ->
+                val py = rawY.getOrElse(i) { 0.0f }
+                org.futo.inputmethod.v2keyboard.OrbitArc.unwarp(rawX[i], py) ?: (rawX[i] to py)
+            }
+            SwipeDecoder.SwipeSeg(
+                x = straight.map {
+                    it.first / keyboardWidth * appliedLayoutInfo.sx + appliedLayoutInfo.ox
+                }.toFloatArray(),
+                y = straight.map {
+                    minOf(1.0f, (it.second / keyboardHeight) * (4.0f / 3.0f) * appliedLayoutInfo.sy + appliedLayoutInfo.oy )
+                }.toFloatArray(),
+                t = seg.t.primitiveArray.take(seg.t.length).map { it - earliestTime }.toFloatArray()
+            )
+        }
 
         val left = mutableListOf<SwipeDecoder.SwipeSeg>()
         val right = mutableListOf<SwipeDecoder.SwipeSeg>()

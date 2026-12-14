@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.Dp
 import org.futo.inputmethod.keyboard.KeyConsts
 import org.futo.inputmethod.keyboard.internal.KeyboardLayoutElement
 import org.futo.inputmethod.keyboard.internal.KeyboardParams
+import org.futo.inputmethod.keyboard.internal.isAlphabet
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.uix.DynamicThemeProvider
@@ -794,8 +795,11 @@ data class LayoutEngine(
         val totalKeyboardHeight = addKeys(rows).let { totalRowHeight.roundToInt() } + layoutParams.size.padding.bottom
 
         if(orbitArcActive()) {
-            OrbitArc.arrange(orbitArcKeys, params.mId.mWidth, totalRowHeight.roundToInt(), density)
-                .forEach { params.onAddKey(it) }
+            OrbitArc.arrange(
+                orbitArcKeys, params.mId.mWidth, totalRowHeight.roundToInt(), density,
+                numberRow = this.rows.indexOfFirst { it.isNumberRow },
+                isAlphabet = params.mId.mElement.kind.isAlphabet
+            ).forEach { params.onAddKey(it) }
             orbitArcKeys.clear()
         }
 
