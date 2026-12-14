@@ -21,4 +21,7 @@
     <string name="orbit_private_off" translatable="false">Private mode off</string>
     <string name="orbit_reset_kept_title" translatable="false">Forget words I told it not to correct</string>
     <string name="orbit_reset_kept_subtitle" translatable="false">Undo the same correction twice and that word is left alone from then on. Words kept so far: %1$d. Tap to clear the list.</string>
+    <string name="orbit_action_arc" translatable="false">Thumb arc</string>
+    <string name="orbit_arc_on" translatable="false">Thumb arc on. Tap Thumb arc again for the full keyboard.</string>
+    <string name="orbit_arc_off" translatable="false">Thumb arc off</string>
 </resources>

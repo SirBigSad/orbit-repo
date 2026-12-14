@@ -717,9 +717,17 @@ data class LayoutEngine(
         )
     }
 
+    // Orbit Keyboard: in thumb arc mode the keys are collected first and then placed on rings
+    private val orbitArcKeys = ArrayList<org.futo.inputmethod.keyboard.Key>()
+    private fun orbitArcActive() = !isSplitLayout && OrbitArc.isOn(context)
+
     private fun addKey(row: Int, col: Int, data: ComputedKeyData, x: Int, y: Int, width: Int, height: Int, leftGap: LayoutEntry.Gap?, rightGap: LayoutEntry.Gap?) {
         val key = computedKeyToKey(row, col, data, x, y, width, height, leftGap, rightGap) ?: return
-        params.onAddKey(key)
+        if(orbitArcActive()) {
+            orbitArcKeys.add(key)
+        } else {
+            params.onAddKey(key)
+        }
     }
 
     private fun addRow(idx: Int, row: List<LayoutEntry>, x: Float, y: Int, height: Int) {
@@ -776,7 +784,7 @@ data class LayoutEngine(
 
     fun build(): org.futo.inputmethod.keyboard.Keyboard {
         params.mMoreKeysTemplate = R.xml.kbd_more_keys_keyboard_template
-        params.mMaxMoreKeysKeyboardColumn = 5
+        params.mMaxMoreKeysKeyboardColumn = 7 // Orbit Keyboard: one row where possible, so the hold menu can fan out
 
         params.GRID_WIDTH = context.resources.getInteger(R.integer.config_keyboard_grid_width)
         params.GRID_HEIGHT = context.resources.getInteger(R.integer.config_keyboard_grid_height)
@@ -784,6 +792,12 @@ data class LayoutEngine(
         val rows = computeRows(this.rows)
 
         val totalKeyboardHeight = addKeys(rows).let { totalRowHeight.roundToInt() } + layoutParams.size.padding.bottom
+
+        if(orbitArcActive()) {
+            OrbitArc.arrange(orbitArcKeys, params.mId.mWidth, totalRowHeight.roundToInt(), density)
+                .forEach { params.onAddKey(it) }
+            orbitArcKeys.clear()
+        }
 
         params.mOccupiedHeight = totalKeyboardHeight - verticalGapPx.roundToInt()
         params.mOccupiedWidth = params.mId.mWidth

@@ -21,3 +21,19 @@ val OrbitPrivateAction = Action(
     },
     windowImpl = null,
 )
+
+val OrbitArcAction = Action(
+    icon = R.drawable.orbit_glyph,
+    name = R.string.orbit_action_arc,
+    simplePressImpl = { manager, _ ->
+        val context = manager.getContext()
+        val on = org.futo.inputmethod.v2keyboard.OrbitArc.toggle(context)
+        (context as? org.futo.inputmethod.latin.LatinIME)?.orbitRebuildKeyboard()
+        Toast.makeText(
+            context,
+            if(on) R.string.orbit_arc_on else R.string.orbit_arc_off,
+            Toast.LENGTH_SHORT
+        ).show()
+    },
+    windowImpl = null,
+)

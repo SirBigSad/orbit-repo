@@ -290,6 +290,12 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         uixManager.onColorSchemeChanged()
     }
 
+    // Orbit Keyboard: rebuilds the key shapes and the layout after thumb arc mode is switched
+    fun orbitRebuildKeyboard() {
+        drawableProvider = BasicThemeProvider(this, colorScheme)
+        invalidateKeyboard(true)
+    }
+
     override fun getDrawableProvider(): DynamicThemeProvider {
         return drawableProvider ?: BasicThemeProvider(this, colorScheme).let {
             drawableProvider = it

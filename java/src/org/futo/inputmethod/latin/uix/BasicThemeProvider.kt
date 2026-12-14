@@ -429,7 +429,9 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         keyboardBackground = coloredRectangle(0x00000000)
 
         val roundness = advanced.keyRoundness
-        val keyCornerRadius = 9.dp * roundness
+        // Orbit Keyboard: round keys in thumb arc mode
+        val orbitArcOn = org.futo.inputmethod.v2keyboard.OrbitArc.isOn(context)
+        val keyCornerRadius = if(orbitArcOn) 48.dp else 9.dp * roundness
 
         val spaceCornerRadius = if(keyBorders) {
             keyCornerRadius

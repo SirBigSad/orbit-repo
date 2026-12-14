@@ -30,6 +30,9 @@ To go back, pick your old keyboard under Android Settings › General management
 - **Fan-out hold menu.** Holding a key fans its choices out in an arc of pills, like holding an app in the launcher.
 - **Orbit toolbar.** The orbit mark opens the tools, round buttons have a thin ring, and the word that is about
   to replace yours sits in an accent pill.
+- **Thumb arc.** A toolbar button (the orbit mark, "Thumb arc"). The letters move onto rings around a round
+  Enter key by the bottom-right corner, for typing with the right thumb. The number row is hidden in this mode
+  (digits are on the ?123 page). The keys are small, and swipe typing is less accurate than on the full keyboard.
 - **Defaults.** Number row on, symbol hints on keys, swiping from backspace deletes whole words,
   clipboard history on, and clipboard and editing tools first in the toolbar.
 - Its own name, icon and app id. FUTO's update checker is off, since FUTO's builds can't install over this one.
@@ -45,8 +48,6 @@ clipboard pins, edit tools, sound and vibration strength, and exporting settings
 
 ## Not built
 
-- **Thumb arc mode.** The typing engine expects straight rows of keys, and curving them would make swipe typing
-  and typo correction worse. One-handed mode (Keyboard modes in the toolbar) does the same job.
 - **Flick down for a symbol.** Sliding off a key is how a swipe-typed word starts, so the two can't be told apart.
   Hold the key instead.
 

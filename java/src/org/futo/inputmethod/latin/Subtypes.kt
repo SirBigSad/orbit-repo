@@ -342,8 +342,7 @@ object Subtypes {
 
     @JvmStatic
     fun getLanguageOnSpaceBar(locale: Locale, availableWidth: Float = Float.POSITIVE_INFINITY): String {
-        if(locale == hideLanguageOnSpaceBarForLocale) return ""
-
+        // Orbit Keyboard: the space bar names the language even when only one is turned on
         if(availableWidth <= 5.0f) {
             return locale.language.uppercase();
         }
@@ -359,7 +358,12 @@ object Subtypes {
         }
 
         val middleText = Locale(locale.language).getDisplayName(locale)
-        return middleText
+        // Orbit Keyboard: add the region, as in "English (US)"
+        return if(locale.country.isNotEmpty() && locale.country.length <= 3) {
+            "$middleText (${locale.country})"
+        } else {
+            middleText
+        }
     }
 
     fun switchToNextLanguage(

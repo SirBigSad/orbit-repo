@@ -45,6 +45,7 @@ val AllActionsMap = mapOf(
     "font_typer" to FontTyperAction,
     // Orbit Keyboard: new buttons go at the end, so the numbering above stays the same
     "orbit_private" to OrbitPrivateAction,
+    "orbit_arc" to OrbitArcAction,
 )
 
 val ActionToId = AllActionsMap.entries.associate { it.value to it.key }
@@ -266,7 +267,7 @@ fun String.toActionList(): List<Action> = split(",").mapNotNull { AllActionsMap[
 val DefaultActionSettings = mapOf(
     ActionCategory.ActionKey to listOf<Action>(), // Orbit Keyboard: no extra key beside the comma; emoji is in the toolbar
     ActionCategory.PinnedKey to listOf(VoiceInputAction),
-    ActionCategory.Favorites to listOfNotNull(if(IsDebug) MemoryDebugAction else null, EmojiAction, ClipboardHistoryAction, TextEditAction, UndoAction, RedoAction, KeyboardModeAction, OrbitPrivateAction, ThemeAction, SwitchLanguageAction), // Orbit Keyboard: clipboard and editing first
+    ActionCategory.Favorites to listOfNotNull(if(IsDebug) MemoryDebugAction else null, EmojiAction, ClipboardHistoryAction, TextEditAction, UndoAction, RedoAction, KeyboardModeAction, OrbitArcAction, OrbitPrivateAction, ThemeAction, SwitchLanguageAction), // Orbit Keyboard: clipboard and editing first
     ActionCategory.More to listOf(), // Remaining actions get populated automatically by ensureWellFormed
     ActionCategory.Disabled to listOf(MemoryDebugAction, SystemVoiceInputAction, BugViewerAction)
 )

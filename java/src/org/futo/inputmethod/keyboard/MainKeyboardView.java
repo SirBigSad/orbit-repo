@@ -785,7 +785,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         mHasMultipleEnabledIMEsOrSubtypes = hasMultipleEnabledIMEsOrSubtypes;
         final ObjectAnimator animator = mLanguageOnSpacebarFadeoutAnimator;
         if (animator == null) {
-            mLanguageOnSpacebarFormatType = LanguageOnSpacebarUtils.FORMAT_TYPE_NONE;
+            // Orbit Keyboard: keep the language on the space bar even without a fade animation
+            mLanguageOnSpacebarAnimAlpha = mLanguageOnSpacebarFinalAlpha;
         } else {
             if (subtypeChanged
                     && languageOnSpacebarFormatType != LanguageOnSpacebarUtils.FORMAT_TYPE_NONE) {
