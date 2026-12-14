@@ -86,10 +86,10 @@ for k, month, name in names:
 out.append('val OrbitThemeOptions = listOf(OrbitMonthly, ' + ', '.join('Orbit' + k for k, _, _ in names) + ')\n')
 open(root + '/java/src/org/futo/inputmethod/latin/uix/theme/presets/OrbitThemes.kt', 'w', encoding='utf-8').write('\n'.join(out))
 
-xml = ['<?xml version="1.0" encoding="utf-8"?>', '<!-- Strings added by the Orbit Keyboard fork. -->', '<resources>',
+xml = ['<?xml version="1.0" encoding="utf-8"?>', '<!-- Orbit theme names. Written by tools/orbit/gen_themes.py; other Orbit strings are in strings-orbit.xml. -->', '<resources>',
        '    <string name="theme_orbit_monthly" translatable="false">Orbit (follows the month)</string>']
 for k, month, name in names:
     xml.append('    <string name="theme_orbit_%s" translatable="false">Orbit %s · %s</string>' % (k.lower(), month, name))
 xml.append('</resources>')
-open(root + '/java/res/values/strings-orbit.xml', 'w', encoding='utf-8').write('\n'.join(xml) + '\n')
+open(root + '/java/res/values/strings-orbit-themes.xml', 'w', encoding='utf-8').write('\n'.join(xml) + '\n')
 print('ok', len(themes))
