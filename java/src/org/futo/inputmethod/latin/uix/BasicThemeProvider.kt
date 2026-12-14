@@ -252,29 +252,16 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
     }
 
     /**
-     * Orbit Keyboard: a keycap. The face is a little lighter at the top than at the bottom, has a fine
-     * outline, and sits on a thin dark lip, which reads as a soft shadow under the key.
+     * Orbit Keyboard: a flat key face with a fine outline. (An earlier version had a top-to-bottom
+     * shade and a dark lip under the key; that looked too raised.)
      */
-    private fun orbitKeycap(base: Color, outline: Color, radius: Float): Drawable {
-        val lip = dp(1.5.dp).toInt().coerceAtLeast(1)
-        val shadow = GradientDrawable().apply {
+    private fun orbitKeycap(base: Color, outline: Color, radius: Float): Drawable =
+        GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radius
-            setColor(Color.Black.copy(alpha = 0.38f).toArgb())
-        }
-        val face = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.White.copy(alpha = 0.075f).compositeOver(base).toArgb(), base.toArgb())
-        ).apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius
+            setColor(base.toArgb())
             setStroke(dp(1.dp).toInt().coerceAtLeast(1), outline.toArgb())
         }
-        return android.graphics.drawable.LayerDrawable(arrayOf<Drawable>(shadow, face)).apply {
-            setLayerInset(0, 0, lip, 0, 0)
-            setLayerInset(1, 0, 0, 0, lip)
-        }
-    }
 
     private fun makeVisualStyle(background: Int, foreground: Int, highlight: Int, foregroundPressed: Int, roundedness: Dp): VisualStyleDescriptor {
         // Orbit Keyboard: keys with a background are drawn as soft keycaps (see orbitKeycap)
