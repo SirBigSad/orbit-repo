@@ -797,6 +797,10 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         sOrbitLitKeys.add(key);
         sDrawingProxy.onKeyPressed(key, false /* withPreview */);
+        // Only the last few keys stay lit, so the light follows the finger like a comet's tail
+        while (sOrbitLitKeys.size() > 3) {
+            sDrawingProxy.onKeyReleased(sOrbitLitKeys.remove(0), false /* withAnimation */);
+        }
     }
 
     private static void orbitClearLights() {

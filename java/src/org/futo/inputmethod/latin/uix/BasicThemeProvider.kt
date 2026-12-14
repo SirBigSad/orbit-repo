@@ -256,7 +256,7 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         // Orbit Keyboard: a pressed key (and each key a swipe passes over) lights up in the accent color
         val orbitLit = Color(background).alpha > 0.0f
         val bgPressed = coloredRoundedRectangle(
-            if(orbitLit) colorScheme.primary.copy(alpha = 0.24f).compositeOver(Color(background)).toArgb()
+            if(orbitLit) colorScheme.primary.copy(alpha = 0.16f).compositeOver(Color(background)).toArgb()
             else Color(highlight).compositeOver(Color(background)).toArgb(),
             dp(roundedness)
         )
@@ -580,9 +580,11 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
             outlineColor = null,
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(colorScheme.keyboardPress.toArgb(), colorScheme.keyboardPress.toArgb()),
+                // Orbit Keyboard: the pop-up above a pressed key is a neutral chip with an accent outline
+                intArrayOf(colorScheme.surfaceContainerHighest.toArgb(), colorScheme.surfaceContainerHighest.toArgb()),
             ).apply {
                 cornerRadius = dp(keyCornerRadius)
+                setStroke(dp(1.dp).toInt().coerceAtLeast(1), colorScheme.primary.toArgb())
             }
         )
 
